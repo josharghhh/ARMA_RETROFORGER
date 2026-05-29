@@ -1,0 +1,4 @@
+MatPBRBasic {
+ BCRMap "{612AD52F94ED8138}Assets/Arcade/Arcade Game/Data/crtframe_BCR.edds"
+ NMOMap "{59F26EBD4D9AD3A6}Assets/Arcade/Arcade Game/Data/crtframe_NMO.edds"
+}

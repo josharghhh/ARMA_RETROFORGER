@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{B70A5B6066660001}Materials/PostFX/DOOM_PixelColors.emat"
+ Configurations {
+  EMatResourceClass PC {
+  }
+  EMatResourceClass XBOX_ONE : PC {
+  }
+  EMatResourceClass XBOX_SERIES : PC {
+  }
+  EMatResourceClass PS4 : PC {
+  }
+  EMatResourceClass PS5 : PC {
+  }
+  EMatResourceClass HEADLESS : PC {
+  }
+ }
+}

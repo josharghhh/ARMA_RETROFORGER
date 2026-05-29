@@ -1,0 +1,16 @@
+GenericEntity : "{444F4F4D45410000}PrefabsEditable/DOOM/E_ARGH_Arcade.et" {
+ coords 66.467 1 151.574
+ angles 0 -139.163 0
+}
+GenericEntity : "{DDF9D07F3A903AEF}Prefabs/DOOM/DoomArcadeMonitor.et" {
+ components {
+  SCR_EditableEntityComponent "{444F4F4D00000008}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{444F4F4D00000009}" {
+    Name "ARMA RETRO-REFORGER"
+    Icon "{7AABFC9C1466655A}UI/Textures/DOOM/arghmenu/menufull.edds"
+   }
+  }
+ }
+ coords 66.409 1 147.996
+ angles 0 137.476 0
+}

@@ -1,0 +1,4551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DOOMTEST Tile Plan Editor</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0f1112;
+  --panel: #151819;
+  --panel-2: #1b2022;
+  --line: #2b3336;
+  --line-strong: #3b474b;
+  --text: #e6ebe4;
+  --muted: #9ca79f;
+  --dim: #6f7b75;
+  --primary: #2f7d4f;
+  --primary-line: #58a173;
+  --danger: #793434;
+  --secondary: #3f4a3c;
+  --yellow-bg: #262105;
+  --yellow-line: #5f5010;
+  --yellow-text: #e8c85a;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  overflow: hidden;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  min-height: 32px;
+  background: #242b2e;
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover { background: #2e373a; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: var(--primary); border-color: var(--primary-line); color: #f5fff7; }
+button.primary:hover { background: #398b5a; }
+button.danger { background: var(--danger); border-color: #a65a5a; }
+button.gen { background: var(--primary); border-color: var(--primary-line); }
+button.gen:hover { background: #398b5a; }
+button.regen { background: #2a3025; border-color: #626a45; }
+button.regen:hover { background: #343b2c; }
+label { color: var(--muted); }
+input[type=range] { width: 112px; accent-color: #6aba85; }
+input[type=number],
+input[type=text],
+select {
+  min-height: 32px;
+  background: #101415;
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+input[type=number] { width: 64px; }
+select { width: 100%; }
+input:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid rgba(104, 166, 112, 0.65);
+  outline-offset: 1px;
+}
+#app-shell {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 56px minmax(0, 1fr) 30px;
+  background: var(--bg);
+}
+
+/* Header */
+#topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #141819;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+}
+.header-title {
+  min-width: 222px;
+  padding-right: 12px;
+  border-right: 1px solid var(--line);
+}
+#topbar h1 {
+  font-size: 15px;
+  line-height: 18px;
+  font-weight: 700;
+  color: #f0f3ef;
+  letter-spacing: 0;
+}
+.header-subtitle {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--dim);
+}
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+  border-right: 1px solid var(--line);
+}
+.toolbar-group:last-child { border-right: 0; }
+.control-field {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  color: var(--muted);
+}
+.control-value {
+  min-width: 28px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.brush-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.icon-btn {
+  width: 32px;
+  padding: 0;
+  text-align: center;
+}
+.text-btn {
+  min-height: 30px;
+  padding: 4px 8px;
+}
+.sep { display: none; }
+
+/* Main layout */
+#main {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 260px minmax(420px, 1fr) 310px;
+  background: var(--bg);
+}
+#sidebar,
+#right-panel {
+  min-height: 0;
+  background: var(--panel);
+  overflow-y: auto;
+}
+#sidebar {
+  border-right: 1px solid var(--line);
+  padding: 12px;
+}
+#right-panel {
+  border-left: 1px solid var(--line);
+  padding: 12px;
+}
+#workspace {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 42px minmax(0, 1fr);
+  background: #0c0e0f;
+}
+#workspace-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px;
+  background: #111415;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.workspace-left,
+.workspace-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.view-toggle {
+  display: flex;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.view-btn {
+  min-height: 30px;
+  border: 0;
+  border-radius: 0;
+  background: #171b1d;
+  color: var(--muted);
+}
+.view-btn + .view-btn { border-left: 1px solid var(--line-strong); }
+.view-btn.active {
+  background: #273029;
+  color: var(--text);
+}
+.workspace-readout {
+  display: flex;
+  gap: 14px;
+  min-width: 0;
+  overflow: hidden;
+}
+.workspace-readout span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workspace-hint {
+  color: var(--dim);
+  white-space: nowrap;
+}
+#canvas-wrap {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: #090b0c;
+  position: relative;
+}
+#canvas-wrap.preview-mode {
+  overflow: hidden;
+}
+#grid-canvas {
+  display: block;
+  cursor: crosshair;
+  image-rendering: pixelated;
+}
+#preview-canvas {
+  display: none;
+  width: 100%;
+  height: 100%;
+  cursor: default;
+  outline: none;
+}
+#canvas-wrap.preview-mode #grid-canvas {
+  display: none;
+}
+#canvas-wrap.preview-mode #preview-canvas {
+  display: block;
+}
+.hover-helper {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 5;
+  min-width: 230px;
+  max-width: 330px;
+  background: #151819;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 8px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+.hover-helper.hidden { display: none; }
+.hover-helper .selected-title { color: #f0d35a; }
+.hover-helper .muted { color: var(--muted); }
+.context-menu {
+  position: absolute;
+  z-index: 8;
+  min-width: 170px;
+  display: none;
+  background: #151819;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 4px;
+}
+.context-menu.visible { display: block; }
+.context-menu button {
+  width: 100%;
+  min-height: 28px;
+  display: block;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  text-align: left;
+  padding: 4px 8px;
+}
+.context-menu button:hover { background: #242b2e; }
+
+/* Sidebar */
+.tool-section {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.section-label,
+.palette-group h3 {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  font-weight: 650;
+  margin-bottom: 8px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#layer-toggle {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.layer-btn {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: #202629;
+  color: #c6cec8;
+  cursor: pointer;
+}
+.layer-btn:hover { background: #293134; }
+.layer-btn.active {
+  background: var(--primary);
+  border-color: var(--primary-line);
+  color: #f4fff6;
+}
+.palette-group {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.tile-btn {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.tile-btn:hover { background: #202629; }
+.tile-btn.active {
+  border-color: #7fb26f;
+  background: #202b20;
+}
+.tile-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.16);
+}
+.tile-label {
+  min-width: 0;
+  color: #dbe2dc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shortcut-list { display: none; }
+
+/* Inspector */
+.inspector-section {
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.inspector-section:last-child { border-bottom: 0; margin-bottom: 0; }
+.inspector-title {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  color: #f0f3ef;
+  margin-bottom: 8px;
+}
+.inspector-text {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+#fsapi-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+#runtime-path-note {
+  color: var(--yellow-text);
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 8px;
+  background: var(--yellow-bg);
+  border: 1px solid var(--yellow-line);
+  border-radius: 6px;
+}
+#runtime-path-note strong {
+  display: block;
+  margin: 5px 0;
+  color: #ffe27a;
+  overflow-wrap: anywhere;
+}
+#runtime-path-note code {
+  color: #d4d0bd;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+
+/* Generator */
+#gen-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gen-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+}
+.gen-preset {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.gen-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.gen-actions button {
+  width: 100%;
+}
+.seed-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.seed-field label,
+.gen-param-row label {
+  color: var(--muted);
+  font-size: 12px;
+}
+#gen-seed-input,
+#gen-variant {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+#gen-seed-input {
+  transition: background 0.25s ease;
+}
+#gen-seed-input.flash {
+  background: #193a25;
+  transition: background 0s;
+}
+#gen-params-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  color: #b8c0ba;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#gen-params-toggle:hover { color: #e2e7e2; }
+#gen-params {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#gen-params.open { display: grid; }
+.gen-param-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.gen-param-row.compact {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto repeat(4, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.gen-param-row.compact label { display: flex; align-items: center; gap: 5px; }
+#gen-params input[type=range] { width: 100%; }
+#gen-params input[type=number] { width: 100%; }
+.gen-note {
+  grid-column: 1 / -1;
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* Status bar */
+#statusbar {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.4fr) minmax(120px, 0.6fr) minmax(180px, 0.8fr) minmax(160px, 0.7fr) 100px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  background: #141819;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+#statusbar span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Modal */
+#modal-bg {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.68);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+#modal-bg.visible { display: flex; }
+#modal {
+  background: #1b2022;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 18px;
+  max-width: 420px;
+  width: calc(100% - 32px);
+}
+#modal h2 {
+  font-size: 15px;
+  line-height: 20px;
+  margin-bottom: 8px;
+}
+#modal p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+#modal .modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 1200px) {
+  #main { grid-template-columns: 240px minmax(420px, 1fr) 280px; }
+  .header-title { min-width: 190px; }
+}
+</style>
+</head>
+<body>
+<div id="app-shell">
+  <header id="topbar">
+    <div class="header-title">
+      <h1>DOOMTEST Tile Plan Editor</h1>
+      <div class="header-subtitle">tile plan, PNG and runtime JSON</div>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="btn-load-png">Load PNG</button>
+      <button id="btn-load-json">Load JSON</button>
+      <button class="primary" id="btn-save">Save PNG + JSON</button>
+    </div>
+
+    <div class="toolbar-group">
+      <label class="control-field">Tile <span class="control-value"><span id="zoom-val">16</span>px</span></label>
+      <button class="icon-btn" id="btn-zoom-out" title="Zoom out">-</button>
+      <input type="range" id="zoom-slider" min="6" max="40" value="16" step="1">
+      <button class="icon-btn" id="btn-zoom-in" title="Zoom in">+</button>
+      <button class="text-btn" id="btn-zoom-fit">Fit</button>
+      <button class="text-btn" id="btn-zoom-actual">16px</button>
+    </div>
+
+    <div class="toolbar-group">
+      <label class="control-field" for="map-width-input">Map W</label>
+      <input type="number" id="map-width-input" min="8" max="256" value="64" step="1">
+      <label class="control-field" for="map-height-input">H</label>
+      <input type="number" id="map-height-input" min="8" max="256" value="64" step="1">
+      <button id="btn-resize">Resize</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="btn-undo" title="Ctrl+Z">Undo</button>
+      <button id="btn-redo" title="Ctrl+Y">Redo</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="btn-copy" title="Ctrl+C">Copy</button>
+      <button id="btn-paste" title="Ctrl+V">Paste</button>
+      <button id="btn-clear" title="Delete">Clear</button>
+    </div>
+
+    <div class="toolbar-group">
+      <label class="control-field">Brush <span class="control-value"><span id="brush-val">1</span>x<span id="brush-val2">1</span></span></label>
+      <div class="brush-controls">
+        <button class="icon-btn" id="btn-brush-dec" title="[ shrink brush">[</button>
+        <button class="icon-btn" id="btn-brush-inc" title="] grow brush">]</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <aside id="sidebar">
+      <div class="tool-section">
+        <div class="section-label">Layer</div>
+        <div id="layer-toggle">
+          <div class="layer-btn active" data-layer="floor">Floor</div>
+          <div class="layer-btn" data-layer="wall">Wall</div>
+          <div class="layer-btn" data-layer="marker">Marker</div>
+        </div>
+      </div>
+
+      <div class="palette-group">
+        <h3>Floors</h3>
+      </div>
+
+      <div class="palette-group">
+        <h3>Walls</h3>
+      </div>
+
+      <div class="palette-group">
+        <h3>Door</h3>
+      </div>
+
+      <div class="palette-group">
+        <h3>Spawns</h3>
+      </div>
+
+      <div class="palette-group">
+        <h3>Things</h3>
+      </div>
+
+      <div class="shortcut-list"></div>
+    </aside>
+
+    <section id="workspace">
+      <div id="workspace-toolbar">
+        <div class="workspace-left">
+          <div class="view-toggle">
+            <button class="view-btn active" id="btn-view-plan" data-view="plan">Plan</button>
+            <button class="view-btn" id="btn-view-preview" data-view="preview">3D</button>
+          </div>
+          <div class="workspace-readout">
+            <span id="workspace-active">Paint mode</span>
+            <span id="workspace-selection">Selection: none</span>
+          </div>
+        </div>
+        <div class="workspace-right">
+          <span class="workspace-hint" id="workspace-size">64x64</span>
+        </div>
+      </div>
+
+      <div id="canvas-wrap">
+        <canvas id="grid-canvas"></canvas>
+        <canvas id="preview-canvas" tabindex="0"></canvas>
+        <div id="hover-helper" class="hover-helper"></div>
+        <div id="context-menu" class="context-menu">
+          <button data-action="change">Change to active tile</button>
+          <button data-action="clear-marker">Clear marker</button>
+          <button data-action="clear-wall">Clear wall/fence</button>
+          <button data-action="reset-floor">Reset floor</button>
+          <button data-action="copy">Copy tile</button>
+          <button data-action="cancel">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <aside id="right-panel">
+      <section class="inspector-section">
+        <div class="inspector-title">Generate</div>
+        <div id="gen-panel">
+          <div class="gen-preset">
+            <label for="gen-preset">Preset</label>
+            <select id="gen-preset">
+              <option value="forest_route">Forest route</option>
+              <option value="combat_route">Combat route</option>
+              <option value="town_check">Town check</option>
+              <option value="quiet_walk">Quiet walk</option>
+            </select>
+          </div>
+          <div class="gen-row">
+            <div class="seed-field">
+              <label for="gen-seed-input">Seed</label>
+              <input type="text" id="gen-seed-input" placeholder="leave blank for random" autocomplete="off" spellcheck="false">
+            </div>
+            <button class="gen" id="btn-generate" title="New random seed">New</button>
+            <button class="regen" id="btn-regenerate" title="Re-run same seed">Regen</button>
+          </div>
+          <div class="gen-row">
+            <button class="regen" id="btn-variant-prev" title="Previous variant">Variant -</button>
+            <input type="number" id="gen-variant" min="0" max="9999" value="0" step="1">
+            <button class="regen" id="btn-variant-next" title="Next variant">Variant +</button>
+          </div>
+          <span id="gen-params-toggle">Details</span>
+          <div id="gen-params">
+            <div class="gen-param-row">
+              <label for="gen-shape">Island shape</label>
+              <select id="gen-shape">
+                <option value="round">Round</option>
+                <option value="blob">Blob</option>
+                <option value="jagged">Jagged</option>
+              </select>
+            </div>
+            <div class="gen-param-row">
+              <label for="gen-jitter">Coastline jitter <span id="gen-jitter-val">2</span></label>
+              <input type="range" id="gen-jitter" min="0" max="5" value="2" step="0.5">
+            </div>
+            <div class="gen-param-row">
+              <label for="gen-buildings">Buildings <span id="gen-buildings-val">10</span></label>
+              <input type="range" id="gen-buildings" min="0" max="48" value="10" step="1">
+            </div>
+            <div class="gen-param-row">
+              <label for="gen-forest">Forest <span id="gen-forest-val">55</span>%</label>
+              <input type="range" id="gen-forest" min="0" max="100" value="55" step="1">
+            </div>
+            <div class="gen-param-row">
+              <label for="gen-bldg-min">Bldg min W/H <span id="gen-bldg-min-val">4</span></label>
+              <input type="range" id="gen-bldg-min" min="4" max="24" value="4" step="1">
+            </div>
+            <div class="gen-param-row">
+              <label for="gen-bldg-max">Bldg max W/H <span id="gen-bldg-max-val">10</span></label>
+              <input type="range" id="gen-bldg-max" min="4" max="32" value="10" step="1">
+            </div>
+            <div class="gen-param-row">
+              <label for="gen-enemies">Enemies <span id="gen-enemies-val">12</span></label>
+              <input type="range" id="gen-enemies" min="0" max="120" value="12" step="1">
+            </div>
+            <div class="gen-param-row">
+              <label for="gen-pickups">Loot <span id="gen-pickups-val">8</span></label>
+              <input type="range" id="gen-pickups" min="0" max="120" value="8" step="1">
+            </div>
+            <div class="gen-param-row">
+              <label for="gen-guns">Guns <span id="gen-guns-val">3</span></label>
+              <input type="range" id="gen-guns" min="0" max="60" value="3" step="1">
+            </div>
+            <div class="gen-param-row">
+              <label for="gen-ammo">Ammo <span id="gen-ammo-val">10</span></label>
+              <input type="range" id="gen-ammo" min="0" max="160" value="10" step="1">
+            </div>
+            <div class="gen-param-row compact">
+              <span>Tree walls</span>
+              <label><input type="checkbox" id="gen-trees-n" checked> N</label>
+              <label><input type="checkbox" id="gen-trees-s"> S</label>
+              <label><input type="checkbox" id="gen-trees-e"> E</label>
+              <label><input type="checkbox" id="gen-trees-w" checked> W</label>
+            </div>
+            <div class="gen-note">New creates a fresh base seed. Regen repeats the same base seed and variant. Variant keeps the base seed but changes layout details. Editor preview scales to the current map size; the in-game loader is currently 64x64 only.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="inspector-section">
+        <div class="inspector-title">Runtime JSON</div>
+        <div id="runtime-path-note">
+          Copy the JSON here for in-game loading:
+          <strong>%LOCALAPPDATA%\ArmaReforger\profile\DOOM\doom_island_tile_plan.json</strong>
+          <span>Script reads: <code>$profile:DOOM/doom_island_tile_plan.json</code></span>
+          <span>Runtime note: updated DOOM_LauncherMenu reads mapWidth/mapHeight up to 256. Profile JSON remains local to each client until a network sync path is added.</span>
+        </div>
+      </section>
+
+      <section class="inspector-section">
+        <div class="inspector-title">Save behavior</div>
+        <div id="fsapi-note">
+          Save uses the File System Access API in Chromium. First save opens Save As; point it at the original PNG. If the API is unavailable, the editor downloads both files.
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer id="statusbar">
+    <span id="status-cell">Cell: -</span>
+    <span id="status-tool">Tool: Paint</span>
+    <span id="status-layer">Layer: Floor</span>
+    <span id="status-sel">Selection: none</span>
+    <span id="status-history">History: 0/0</span>
+  </footer>
+</div>
+
+<div id="modal-bg">
+  <div id="modal">
+    <h2 id="modal-title">Resize Map</h2>
+    <p id="modal-body"></p>
+    <div class="modal-actions">
+      <button id="modal-cancel">Cancel</button>
+      <button class="primary" id="modal-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="baked_tile_textures.js"></script>
+<script>
+/* =========================================================
+   PALETTE DEFINITIONS
+   ========================================================= */
+// Floor id mapping (matches DOOM_LauncherMenu.c constants):
+//   grass=1  concrete=2  dirt=3  water=4  floor_psky=5
+//   grass2=6  dirt2=7  concrete_garage=8  carpet_building=9  tile_round=10  tiles=11
+// Wall id mapping (tex id in m_aWallTextures, index 9 = border wall):
+//   wall_border=9 (borderwall.edds, opaque)  wall_border_alpha=11 (borderwall_no_sky_alpha.edds, BLEND)
+//   wall_building=2 (wallbuidin.edds)  wall_camo=1 (wallcamo.edds)
+//   wall_wood=13  wall_fence=14 is exported as thin fenceH/fenceV edge data
+//   garage/house/military detail walls=16..27
+//   wall_cover=legacy building wall alias  wall_none=clear
+const PALETTE = {
+  floors: [
+    { id: 'grass',      label: 'Grass (1)',       color: '#5a9a5a', layer: 'floor' },
+    { id: 'dirt',       label: 'Dirt (3)',         color: '#a07840', layer: 'floor' },
+    { id: 'water',      label: 'Water (4)',        color: '#4878b0', layer: 'floor' },
+    { id: 'concrete',   label: 'Concrete (2)',     color: '#909090', layer: 'floor' },
+    { id: 'floor_psky', label: 'P-Sky (5)',        color: '#8dcfef', layer: 'floor' }, // samples sky texture, seamless horizon ring
+    { id: 'grass2',           label: 'Grass 2 (6)',          color: '#6ca65f', layer: 'floor' },
+    { id: 'dirt2',            label: 'Dirt 2 (7)',           color: '#b48a55', layer: 'floor' },
+    { id: 'concrete_garage',  label: 'Garage concrete (8)',  color: '#a8a49b', layer: 'floor' },
+    { id: 'carpet_building',  label: 'Building carpet (9)',  color: '#8e7363', layer: 'floor' },
+    { id: 'tile_round',       label: 'Round tile (10)',      color: '#b9b5aa', layer: 'floor' },
+    { id: 'tiles',            label: 'Tiles (11)',           color: '#c0bcb2', layer: 'floor' },
+  ],
+  walls: [
+    { id: 'wall_border',       label: 'Border wall (9)',        color: '#c0c0a0', layer: 'wall' },
+    { id: 'wall_border_alpha', label: 'Border wall alpha (11)', color: '#2a6a2a', layer: 'wall' }, // alpha cutout, lets sky through
+    { id: 'wall_building',     label: 'Building wall',          color: '#8f8f86', layer: 'wall' },
+    { id: 'wall_camo',         label: 'Camo wall',              color: '#596846', layer: 'wall' },
+    { id: 'wall_cover',        label: 'Cover wall (legacy)',    color: '#7a8a9a', layer: 'wall' },
+    { id: 'wall_wood',         label: 'Wood wall (13)',         color: '#8b6a45', layer: 'wall' },
+    { id: 'wall_fence',        label: 'Wire fence edge (14)', color: '#6f7b73', layer: 'wall', fenceEdge: true },
+    { id: 'wall_garage_outside', label: 'Garage outside (16)',  color: '#6f6b63', layer: 'wall' },
+    { id: 'wall_garage_inside',  label: 'Garage inside (17)',   color: '#464646', layer: 'wall' },
+    { id: 'wall_barn_mixed',     label: 'Barn mixed (18)',      color: '#8b806f', layer: 'wall' },
+    { id: 'wall_house_inside',   label: 'House plaster (19)',   color: '#b8ad9b', layer: 'wall' },
+    { id: 'wall_house_wallpaper', label: 'House wallpaper (20)', color: '#c0b29a', layer: 'wall' },
+    { id: 'wall_house_photo',    label: 'House photo wall (21)', color: '#9d927f', layer: 'wall', noRepeatPanel: true },
+    { id: 'wall_mil_inside',     label: 'Military green (24)',  color: '#788064', layer: 'wall' },
+    { id: 'wall_mil_wall2_inside', label: 'Mil wall inside (25)', color: '#89887e', layer: 'wall' },
+    { id: 'wall_mil_wall2_outside', label: 'Mil wall outside (26)', color: '#a49a84', layer: 'wall' },
+    { id: 'wall_mil_window_inside', label: 'Mil window wall (27)', color: '#958d78', layer: 'wall', noRepeatPanel: true },
+    { id: 'wall_none',         label: 'No wall (clear)',        color: '#1a1a1a', layer: 'wall', noWall: true },
+  ],
+  doors: [
+    { id: 'door', label: 'Door', color: '#c8a830', layer: 'marker' },
+  ],
+  spawns: [
+    { id: 'spawn_player', label: 'Spawn Player',     color: '#FF00FF', layer: 'marker', dot: '#FF00FF', singleInstance: true },
+    { id: 'spawn_ru',     label: 'Spawn RU (red)',   color: '#cc2222', layer: 'marker', dot: '#ff4444' },
+    { id: 'spawn_blu',    label: 'Spawn BLU (blue)', color: '#2244cc', layer: 'marker', dot: '#4466ff' },
+    { id: 'spawn_zombie', label: 'Spawn Zombie',      color: '#6f8f57', layer: 'marker', dot: '#9fce73' },
+    { id: 'spawn_goat',   label: 'Spawn Goat (disabled)', color: '#c8a000', layer: 'marker', dot: '#ffdd00', disabled: true },
+  ],
+  things: [
+    { id: 'pickup',    label: 'Pickup/barrel',     color: '#f0f0f0', layer: 'marker', dot: '#ffffff' },
+    { id: 'ammo_9mm',  label: 'Ammo 9mm (M9)',     color: '#3a6bd6', layer: 'marker', dot: '#5588ff' },
+    { id: 'ammo_762',  label: 'Ammo 7.62 (AK)',    color: '#c43838', layer: 'marker', dot: '#ff5555' },
+    { id: 'ammo_556',  label: 'Ammo 5.56 (M4)',    color: '#3aa83a', layer: 'marker', dot: '#55cc55' },
+    { id: 'gun_ak',    label: 'Gun pickup: AK',    color: '#a04020', layer: 'marker', dot: '#d06040' },
+    { id: 'gun_m4',    label: 'Gun pickup: M4',    color: '#404060', layer: 'marker', dot: '#7080a0' },
+    { id: 'health',    label: 'Health pickup',     color: '#22c060', layer: 'marker', dot: '#55ee99' },
+    { id: 'armor',     label: 'Armor pickup',      color: '#8a9a3a', layer: 'marker', dot: '#bcd055' },
+  ],
+};
+
+// Flat list indexed by id
+const TILE_BY_ID = {};
+for (const group of Object.values(PALETTE)) {
+  for (const t of group) TILE_BY_ID[t.id] = t;
+}
+
+const TEXTURE_MANIFEST = {
+  grass: 'UI/Textures/DOOM/arghflats/_required_import_pngs/grass.png',
+  dirt: 'UI/Textures/DOOM/arghflats/_required_import_pngs/dirt.png',
+  water: 'UI/Textures/DOOM/arghflats/_required_import_pngs/water.png',
+  concrete: 'UI/Textures/DOOM/arghflats/_required_import_pngs/concrete.png',
+  floor_psky: 'UI/Textures/DOOM/arghflats/SKYbox.png',
+  grass2: 'UI/Textures/DOOM/arghflats/_required_import_pngs/terrain/grass2.png',
+  dirt2: 'UI/Textures/DOOM/arghflats/_required_import_pngs/terrain/dirt2.png',
+  concrete_garage: 'UI/Textures/DOOM/arghflats/_required_import_pngs/garage/concretegaragemilitarygroundbuilding.png',
+  carpet_building: 'UI/Textures/DOOM/arghflats/_required_import_pngs/House1/carpet buildinghouseground.png',
+  tile_round: 'UI/Textures/DOOM/arghflats/_required_import_pngs/Military/Walls_exterior/tilebuildinground.png',
+  tiles: 'UI/Textures/DOOM/arghflats/_required_import_pngs/Military/inside/tiles.png',
+  wall_border: 'UI/Textures/DOOM/arghflats/borderwall.png',
+  wall_border_alpha: 'UI/Textures/DOOM/arghflats/borderwall_no_sky_alpha.png',
+  wall_building: 'UI/Textures/DOOM/arghflats/_required_import_pngs/wallbuidin.png',
+  wall_camo: 'UI/Textures/DOOM/arghflats/_required_import_pngs/wallcamo.png',
+  wall_cover: 'UI/Textures/DOOM/arghflats/concrete.png',
+  wall_wood: 'UI/Textures/DOOM/arghflats/_required_import_pngs/terrain/woodenwall.png',
+  wall_fence: 'UI/Textures/DOOM/arghflats/wiredfence.png',
+  wall_garage_outside: 'UI/Textures/DOOM/arghflats/_building_texture_kits/Garage_Basic/source_png/outsidewallgarage.png',
+  wall_garage_inside: 'UI/Textures/DOOM/arghflats/_required_import_pngs/garage/insidebarnwall.png',
+  wall_barn_mixed: 'UI/Textures/DOOM/arghflats/_building_texture_kits/Garage_Basic/source_png/barninsideoroutside.png',
+  wall_house_inside: 'UI/Textures/DOOM/arghflats/_required_import_pngs/House1/insidehousewall.png',
+  wall_house_wallpaper: 'UI/Textures/DOOM/arghflats/_required_import_pngs/House1/insidehousewallpaper.png',
+  wall_house_photo: 'UI/Textures/DOOM/arghflats/_required_import_pngs/House1/insidehousewallphoto.png',
+  wall_mil_inside: 'UI/Textures/DOOM/arghflats/_required_import_pngs/Military/inside/walls/insidemilitarywall.png',
+  wall_mil_wall2_inside: 'UI/Textures/DOOM/arghflats/_required_import_pngs/Military/inside/walls/wall2inside.png',
+  wall_mil_wall2_outside: 'UI/Textures/DOOM/arghflats/_required_import_pngs/Military/inside/walls/wall2outside.png',
+  wall_mil_window_inside: 'UI/Textures/DOOM/arghflats/_required_import_pngs/Military/inside/walls/windowwallinside.png',
+  door: 'UI/Textures/DOOM/arghflats/_required_import_pngs/door building.png',
+  spawn_ru: 'UI/Textures/DOOM/arghenemies/Red/redfor_idle.png',
+  spawn_blu: 'UI/Textures/DOOM/arghenemies/Blu/blufor_idle.png',
+  spawn_zombie: 'UI/Textures/DOOM/arghenemies/zombie1/zombie_idle.png',
+  spawn_goat: 'UI/Textures/DOOM/arghenemies/HGoat/goat_idle.png',
+  pickup: 'UI/Textures/DOOM/arghguns/items/healthitem.png',
+  ammo_9mm: 'UI/Textures/DOOM/arghguns/M9/INGAME_AMMO_9mm.png',
+  ammo_762: 'UI/Textures/DOOM/arghguns/AK/INGAME_AMMO_762.png',
+  ammo_556: 'UI/Textures/DOOM/arghguns/M4/INGAME_AMMO_556.png',
+  gun_ak: 'UI/Textures/DOOM/arghguns/AK/INGAME_DROP_GUN.png',
+  gun_m4: 'UI/Textures/DOOM/arghguns/M4/INGAME_GUN_PICKUP.png',
+  health: 'UI/Textures/DOOM/arghguns/items/healthitem.png',
+  armor: 'UI/Textures/DOOM/arghguns/items/armoritem.png',
+};
+
+// Colour → id map for PNG import (approximate nearest)
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return [r,g,b];
+}
+function colorDist(a, b) {
+  return Math.abs(a[0]-b[0]) + Math.abs(a[1]-b[1]) + Math.abs(a[2]-b[2]);
+}
+const FLOOR_COLORS = PALETTE.floors.map(t => ({ id: t.id, rgb: hexToRgb(t.color) }));
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let MAP_W = 64;
+let MAP_H = 64;
+let MAP_SIZE = 64; // Deprecated square compatibility value: max(MAP_W, MAP_H)
+// floors[y][x] = tile id string
+// walls[y][x]  = wall tile id string or ''
+// markers[y][x]= marker tile id or ''
+// fenceH[yBoundary][x] = horizontal fence edge above row yBoundary, yBoundary 0..MAP_H
+// fenceV[y][xBoundary] = vertical fence edge left of col xBoundary, xBoundary 0..MAP_W
+let floors = [];
+let walls = [];
+let markers = [];
+let fenceH = [];
+let fenceV = [];
+
+function syncMapSizeCompat() {
+  MAP_SIZE = Math.max(MAP_W, MAP_H);
+}
+
+function mapLabel() {
+  return `${MAP_W}x${MAP_H}`;
+}
+
+function clampMapDimension(v) {
+  return Math.max(8, Math.min(256, Math.round(v || 64)));
+}
+
+function initArrays(width, height, preserve) {
+  width = clampMapDimension(width);
+  height = clampMapDimension(height);
+  const nf = [], nw = [], nm = [], nfh = [], nfv = [];
+  const preserveW = preserve ? (preserve.width || preserve.size || 0) : 0;
+  const preserveH = preserve ? (preserve.height || preserve.size || 0) : 0;
+  for (let y = 0; y < height; y++) {
+    nf.push([]); nw.push([]); nm.push([]);
+    for (let x = 0; x < width; x++) {
+      if (preserve && y < preserveH && x < preserveW) {
+        nf[y].push(preserve.floors[y][x]);
+        nw[y].push(preserve.walls[y][x]);
+        nm[y].push(preserve.markers[y][x]);
+      } else {
+        nf[y].push('grass');
+        nw[y].push('');
+        nm[y].push('');
+      }
+    }
+  }
+  for (let y = 0; y <= height; y++) {
+    nfh.push([]);
+    for (let x = 0; x < width; x++) {
+      const keep = preserve && preserve.fenceH && y <= preserveH && x < preserveW;
+      nfh[y].push(keep ? (preserve.fenceH[y][x] || '') : '');
+    }
+  }
+  for (let y = 0; y < height; y++) {
+    nfv.push([]);
+    for (let x = 0; x <= width; x++) {
+      const keep = preserve && preserve.fenceV && y < preserveH && x <= preserveW;
+      nfv[y].push(keep ? (preserve.fenceV[y][x] || '') : '');
+    }
+  }
+  return { floors: nf, walls: nw, markers: nm, fenceH: nfh, fenceV: nfv };
+}
+
+function makeEmptyFenceH(width = MAP_W, height = MAP_H) {
+  const arr = [];
+  for (let y = 0; y <= height; y++) {
+    arr.push([]);
+    for (let x = 0; x < width; x++) arr[y].push('');
+  }
+  return arr;
+}
+
+function makeEmptyFenceV(width = MAP_W, height = MAP_H) {
+  const arr = [];
+  for (let y = 0; y < height; y++) {
+    arr.push([]);
+    for (let x = 0; x <= width; x++) arr[y].push('');
+  }
+  return arr;
+}
+
+function ensureFenceArrays() {
+  if (!fenceH || fenceH.length !== MAP_H + 1 || (fenceH[0] && fenceH[0].length !== MAP_W)) fenceH = makeEmptyFenceH();
+  if (!fenceV || fenceV.length !== MAP_H || (fenceV[0] && fenceV[0].length !== MAP_W + 1)) fenceV = makeEmptyFenceV();
+}
+
+// Active tile
+let activeLayer = 'floor';   // 'floor' | 'wall' | 'marker'
+let activeTileId = 'grass';
+
+// Zoom
+let CELL = 16;
+
+// Selection rect  {x0,y0,x1,y1} in cell coords (inclusive), null if none
+let selection = null;
+// Clipboard {w,h,floors[][],walls[][],markers[][],fenceH[][],fenceV[][]}
+let clipboard = null;
+
+// Undo / redo stack  (each entry = {floors,walls,markers} deep-clone)
+const HISTORY_MAX = 60;
+let history = [];
+let historyIdx = -1;
+
+// Brush size (1 = single cell, N = NxN square centred on cursor)
+const BRUSH_MIN = 1;
+const BRUSH_MAX = 16;
+let brushSize = parseInt(localStorage.getItem('doomtest_brushSize') || '1', 10);
+if (brushSize < BRUSH_MIN || brushSize > BRUSH_MAX || isNaN(brushSize)) brushSize = 1;
+
+// Paint state
+let isPainting = false;
+let isEydropping = false;
+let isSelecting = false;
+let selStart = null;   // {x,y}
+let lastHoverCell = null; // {x,y} — tracked to erase previous brush preview outline
+let activeFenceEdge = null;
+
+// File System Access handles
+let pngHandle = null;
+let jsonHandle = null;
+
+/* =========================================================
+   HISTORY
+   ========================================================= */
+function snapshot() {
+  return {
+    size: MAP_W === MAP_H ? MAP_W : undefined,
+    width: MAP_W,
+    height: MAP_H,
+    floors: floors.map(r => [...r]),
+    walls:  walls.map(r => [...r]),
+    markers: markers.map(r => [...r]),
+    fenceH: fenceH.map(r => [...r]),
+    fenceV: fenceV.map(r => [...r]),
+  };
+}
+function pushHistory() {
+  // Truncate forward history
+  history.splice(historyIdx + 1);
+  history.push(snapshot());
+  if (history.length > HISTORY_MAX) history.shift();
+  historyIdx = history.length - 1;
+  updateStatusHistory();
+}
+function undo() {
+  if (historyIdx <= 0) return;
+  historyIdx--;
+  restoreSnapshot(history[historyIdx]);
+}
+function redo() {
+  if (historyIdx >= history.length - 1) return;
+  historyIdx++;
+  restoreSnapshot(history[historyIdx]);
+}
+function restoreSnapshot(s) {
+  MAP_W = s.width || s.size;
+  MAP_H = s.height || s.size;
+  syncMapSizeCompat();
+  floors   = s.floors.map(r => [...r]);
+  walls    = s.walls.map(r => [...r]);
+  markers  = s.markers.map(r => [...r]);
+  fenceH   = s.fenceH ? s.fenceH.map(r => [...r]) : makeEmptyFenceH();
+  fenceV   = s.fenceV ? s.fenceV.map(r => [...r]) : makeEmptyFenceV();
+  document.getElementById('map-width-input').value = MAP_W;
+  document.getElementById('map-height-input').value = MAP_H;
+  renderAll();
+  updateStatusHistory();
+}
+
+/* =========================================================
+   SIDEBAR BUILDER
+   ========================================================= */
+function buildSidebar() {
+  const groups = [
+    { key: 'floors',  selector: '.palette-group:nth-child(2)' },
+    { key: 'walls',   selector: '.palette-group:nth-child(3)' },
+    { key: 'doors',   selector: '.palette-group:nth-child(4)' },
+    { key: 'spawns',  selector: '.palette-group:nth-child(5)' },
+    { key: 'things',  selector: '.palette-group:nth-child(6)' },
+  ];
+  const sidebar = document.getElementById('sidebar');
+  const groupEls = sidebar.querySelectorAll('.palette-group');
+  const groupMap = { floors: groupEls[0], walls: groupEls[1], doors: groupEls[2], spawns: groupEls[3], things: groupEls[4] };
+
+  for (const [key, tiles] of Object.entries(PALETTE)) {
+    const container = groupMap[key];
+    // Keep heading, remove old buttons
+    const h3 = container.querySelector('h3');
+    container.innerHTML = '';
+    container.appendChild(h3);
+    for (const tile of tiles) {
+      if (tile.disabled) continue;
+      const btn = document.createElement('div');
+      btn.className = 'tile-btn';
+      btn.dataset.tileId = tile.id;
+      if (tile.id === activeTileId) btn.classList.add('active');
+
+      const swatch = document.createElement('div');
+      swatch.className = 'tile-swatch';
+      swatch.style.background = tile.color;
+      if (tile.dot) {
+        swatch.style.background = `radial-gradient(circle at 50% 50%, ${tile.dot} 30%, ${tile.color} 31%)`;
+      }
+
+      const lbl = document.createElement('div');
+      lbl.className = 'tile-label';
+      lbl.textContent = tile.label;
+
+      btn.appendChild(swatch);
+      btn.appendChild(lbl);
+      btn.addEventListener('click', () => selectTile(tile.id));
+      container.appendChild(btn);
+    }
+  }
+}
+
+function selectTile(id) {
+  activeTileId = id;
+  const tile = TILE_BY_ID[id];
+  // Auto-switch layer to match tile's natural layer
+  if (tile) {
+    activeLayer = tile.layer;
+    document.querySelectorAll('.layer-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.layer === activeLayer);
+    });
+  }
+  document.querySelectorAll('.tile-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tileId === id);
+  });
+  statusLayer();
+}
+
+/* =========================================================
+   CANVAS RENDERING
+   ========================================================= */
+const canvas = document.getElementById('grid-canvas');
+const ctx = canvas.getContext('2d');
+const canvasWrap = document.getElementById('canvas-wrap');
+const previewCanvas = document.getElementById('preview-canvas');
+const hoverHelper = document.getElementById('hover-helper');
+const contextMenu = document.getElementById('context-menu');
+let activeView = localStorage.getItem('doomtest_activeView') || 'plan';
+let hoverHelperVisible = localStorage.getItem('doomtest_hoverHelper') !== '0';
+let hoverRef = null;
+let selectedRef = null;
+let contextRef = null;
+
+function resizeCanvas() {
+  canvas.width  = MAP_W * CELL;
+  canvas.height = MAP_H * CELL;
+}
+
+function renderAll() {
+  resizeCanvas();
+  updateWorkspaceSize();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      drawCell(x, y);
+    }
+  }
+  drawFenceEdges(ctx);
+  drawSelection();
+  drawRefOverlay(hoverRef, '#d0d8bd', true);
+  drawRefOverlay(selectedRef, '#f0d35a', false);
+  if (activeView === 'preview') renderPreview3D();
+  updateHoverHelper();
+}
+
+function updateWorkspaceSize() {
+  const el = document.getElementById('workspace-size');
+  if (el) el.textContent = mapLabel();
+}
+
+function setView(view) {
+  activeView = view === 'preview' ? 'preview' : 'plan';
+  localStorage.setItem('doomtest_activeView', activeView);
+  canvasWrap.classList.toggle('preview-mode', activeView === 'preview');
+  document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === activeView);
+  });
+  closeContextMenu();
+  if (activeView === 'preview') {
+    initThreePreview();
+    rebuildThreeScene();
+    previewCanvas.focus();
+  } else {
+    renderAll();
+  }
+}
+
+function refEquals(a, b) {
+  if (!a && !b) return true;
+  return !!a && !!b && a.x === b.x && a.y === b.y && a.target === b.target && a.axis === b.axis;
+}
+
+function cloneRef(ref) {
+  return ref ? { view: ref.view || activeView, x: ref.x, y: ref.y, target: ref.target, axis: ref.axis || '' } : null;
+}
+
+function inMapCell(x, y) {
+  return x >= 0 && x < MAP_W && y >= 0 && y < MAP_H;
+}
+
+function refId(ref) {
+  if (!ref) return '';
+  if (ref.target === 'floor') return (floors[ref.y] && floors[ref.y][ref.x]) || 'grass';
+  if (ref.target === 'wall') return (walls[ref.y] && walls[ref.y][ref.x]) || '';
+  if (ref.target === 'marker') return (markers[ref.y] && markers[ref.y][ref.x]) || '';
+  if (ref.target === 'fenceH') return (fenceH[ref.y] && fenceH[ref.y][ref.x]) || '';
+  if (ref.target === 'fenceV') return (fenceV[ref.y] && fenceV[ref.y][ref.x]) || '';
+  return '';
+}
+
+function texturePathForId(id) {
+  return TEXTURE_MANIFEST[id] || '';
+}
+
+function topRefAtCell(x, y, view = activeView, edge = null) {
+  if (!inMapCell(x, y)) return null;
+  if (edge && edge.axis === 'h' && fenceH[edge.y] && fenceH[edge.y][edge.x]) return { view, x: edge.x, y: edge.y, target: 'fenceH' };
+  if (edge && edge.axis === 'v' && fenceV[edge.y] && fenceV[edge.y][edge.x]) return { view, x: edge.x, y: edge.y, target: 'fenceV' };
+  if (markers[y] && markers[y][x]) return { view, x, y, target: 'marker' };
+  if (walls[y] && walls[y][x]) return { view, x, y, target: 'wall' };
+  if ((fenceH[y] && fenceH[y][x]) || (fenceH[y + 1] && fenceH[y + 1][x])) {
+    const fy = (fenceH[y] && fenceH[y][x]) ? y : y + 1;
+    return { view, x, y: fy, target: 'fenceH' };
+  }
+  if ((fenceV[y] && fenceV[y][x]) || (fenceV[y] && fenceV[y][x + 1])) {
+    const fx = (fenceV[y] && fenceV[y][x]) ? x : x + 1;
+    return { view, x: fx, y, target: 'fenceV' };
+  }
+  return { view, x, y, target: 'floor' };
+}
+
+function setHoverRef(ref) {
+  if (refEquals(hoverRef, ref)) return;
+  hoverRef = cloneRef(ref);
+  updateHoverHelper();
+  if (activeView === 'preview') updateThreeOutlines();
+  else renderAll();
+}
+
+function setSelectedRef(ref) {
+  selectedRef = cloneRef(ref);
+  updateHoverHelper();
+  if (activeView === 'preview') updateThreeOutlines();
+  else renderAll();
+}
+
+function refLabel(ref) {
+  const id = refId(ref);
+  const tile = TILE_BY_ID[id];
+  if (!id) return 'empty';
+  return tile ? tile.label : id;
+}
+
+function updateHoverHelper() {
+  hoverHelper.classList.toggle('hidden', !hoverHelperVisible);
+  if (!hoverHelperVisible) return;
+  const ref = selectedRef || hoverRef;
+  if (!ref) {
+    hoverHelper.innerHTML = '<div class="muted">No tile selected</div>';
+    return;
+  }
+  const id = refId(ref);
+  const path = texturePathForId(id);
+  const isSelected = selectedRef && refEquals(ref, selectedRef);
+  hoverHelper.innerHTML =
+    `<div class="${isSelected ? 'selected-title' : ''}"><strong>${isSelected ? 'selected ' : ''}${ref.target}</strong> (${ref.x},${ref.y})</div>` +
+    `<div>${refLabel(ref)}</div>` +
+    `<div class="muted">id: ${id || '-'}</div>` +
+    `<div class="muted">texture: ${path || 'palette fallback'}</div>`;
+}
+
+function drawRefOverlay(ref, color, dashed) {
+  if (!ref) return;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = dashed ? 1.5 : 2.5;
+  ctx.setLineDash(dashed ? [4, 3] : []);
+  if (ref.target === 'fenceH') {
+    ctx.beginPath();
+    ctx.moveTo(ref.x * CELL, ref.y * CELL);
+    ctx.lineTo((ref.x + 1) * CELL, ref.y * CELL);
+    ctx.stroke();
+  } else if (ref.target === 'fenceV') {
+    ctx.beginPath();
+    ctx.moveTo(ref.x * CELL, ref.y * CELL);
+    ctx.lineTo(ref.x * CELL, (ref.y + 1) * CELL);
+    ctx.stroke();
+  } else if (inMapCell(ref.x, ref.y)) {
+    ctx.strokeRect(ref.x * CELL + 1, ref.y * CELL + 1, CELL - 2, CELL - 2);
+  }
+  ctx.restore();
+}
+
+function applyActiveTileToRef(ref) {
+  if (!ref) return false;
+  const tile = TILE_BY_ID[activeTileId];
+  if (!tile) return false;
+  const x = Math.max(0, Math.min(MAP_W - 1, ref.x));
+  const y = Math.max(0, Math.min(MAP_H - 1, ref.y));
+  if (tile.layer === 'floor') {
+    floors[y][x] = activeTileId;
+    return true;
+  }
+  if (tile.layer === 'wall') {
+    if (tile.fenceEdge) {
+      if (ref.target === 'fenceH' || ref.target === 'fenceV') setFenceEdge({ axis: ref.target === 'fenceH' ? 'h' : 'v', x: ref.x, y: ref.y }, true);
+      else setFenceEdge({ axis: 'h', x, y }, true);
+    } else if (tile.noWall) {
+      walls[y][x] = '';
+      clearFenceEdgesTouchingCell(x, y);
+    } else {
+      walls[y][x] = activeTileId;
+    }
+    return true;
+  }
+  if (tile.layer === 'marker') {
+    if (activeTileId === 'door' && !isValidDoorMarker(x, y)) return false;
+    if (tile.singleInstance) {
+      for (let sy = 0; sy < MAP_H; sy++) {
+        for (let sx = 0; sx < MAP_W; sx++) {
+          if (markers[sy][sx] === activeTileId) markers[sy][sx] = '';
+        }
+      }
+    }
+    markers[y][x] = activeTileId;
+    return true;
+  }
+  return false;
+}
+
+function refMutationSignature(ref) {
+  if (!ref) return '';
+  const x = Math.max(0, Math.min(MAP_W - 1, ref.x));
+  const y = Math.max(0, Math.min(MAP_H - 1, ref.y));
+  const fhY = Math.max(0, Math.min(MAP_H, ref.target === 'fenceH' ? ref.y : y));
+  const fhX = Math.max(0, Math.min(MAP_W - 1, ref.target === 'fenceH' ? ref.x : x));
+  const fvY = Math.max(0, Math.min(MAP_H - 1, ref.target === 'fenceV' ? ref.y : y));
+  const fvX = Math.max(0, Math.min(MAP_W, ref.target === 'fenceV' ? ref.x : x));
+  return [
+    floors[y] && floors[y][x],
+    walls[y] && walls[y][x],
+    markers[y] && markers[y][x],
+    fenceH[fhY] && fenceH[fhY][fhX],
+    fenceH[y] && fenceH[y][x],
+    fenceH[y + 1] && fenceH[y + 1][x],
+    fenceV[fvY] && fenceV[fvY][fvX],
+    fenceV[y] && fenceV[y][x],
+    fenceV[y] && fenceV[y][x + 1],
+  ].join('|');
+}
+
+function paintActiveTileAtRef(ref, pushUndo = true) {
+  if (!ref) return false;
+  if (pushUndo) pushHistory();
+  const before = refMutationSignature(ref);
+  const changed = applyActiveTileToRef(ref) && refMutationSignature(ref) !== before;
+  if (!changed) {
+    if (pushUndo) {
+      history.pop();
+      historyIdx = history.length - 1;
+      updateStatusHistory();
+    }
+    return false;
+  }
+  const x = Math.max(0, Math.min(MAP_W - 1, ref.x));
+  const y = Math.max(0, Math.min(MAP_H - 1, ref.y));
+  sanitizeDoorMarkers();
+  renderAll();
+  setSelectedRef(topRefAtCell(x, y, activeView));
+  setSelectionStatus(`Painted ${activeTileId} at (${x},${y})`);
+  return true;
+}
+
+function mutateRef(ref, action) {
+  if (!ref && action !== 'cancel') return;
+  if (action === 'cancel') {
+    closeContextMenu();
+    return;
+  }
+  pushHistory();
+  let changed = false;
+  const x = ref ? Math.max(0, Math.min(MAP_W - 1, ref.x)) : 0;
+  const y = ref ? Math.max(0, Math.min(MAP_H - 1, ref.y)) : 0;
+  if (action === 'change') {
+    changed = applyActiveTileToRef(ref);
+  } else if (action === 'clear-marker') {
+    if (markers[y][x]) { markers[y][x] = ''; changed = true; }
+  } else if (action === 'clear-wall') {
+    if (ref.target === 'fenceH') { fenceH[ref.y][ref.x] = ''; changed = true; }
+    else if (ref.target === 'fenceV') { fenceV[ref.y][ref.x] = ''; changed = true; }
+    else { walls[y][x] = ''; clearFenceEdgesTouchingCell(x, y); changed = true; }
+  } else if (action === 'reset-floor') {
+    floors[y][x] = 'grass';
+    changed = true;
+  } else if (action === 'copy') {
+    const id = refId(ref);
+    if (id && TILE_BY_ID[id]) selectTile(id);
+  } else if (action === 'delete') {
+    if (markers[y][x]) { markers[y][x] = ''; changed = true; }
+    else if (ref.target === 'fenceH' && fenceH[ref.y][ref.x]) { fenceH[ref.y][ref.x] = ''; changed = true; }
+    else if (ref.target === 'fenceV' && fenceV[ref.y][ref.x]) { fenceV[ref.y][ref.x] = ''; changed = true; }
+    else if (walls[y][x]) { walls[y][x] = ''; changed = true; }
+    else if (ref.target === 'floor') { floors[y][x] = 'grass'; changed = true; }
+  }
+  closeContextMenu();
+  if (!changed) {
+    history.pop();
+    historyIdx = history.length - 1;
+    updateStatusHistory();
+    return;
+  }
+  sanitizeDoorMarkers();
+  renderAll();
+  setSelectedRef(topRefAtCell(x, y, activeView));
+}
+
+function openContextMenu(ref, clientX, clientY) {
+  contextRef = cloneRef(ref);
+  const rect = canvasWrap.getBoundingClientRect();
+  contextMenu.style.left = `${Math.max(4, clientX - rect.left)}px`;
+  contextMenu.style.top = `${Math.max(4, clientY - rect.top)}px`;
+  contextMenu.classList.add('visible');
+}
+
+function closeContextMenu() {
+  contextMenu.classList.remove('visible');
+}
+
+contextMenu.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  mutateRef(contextRef || selectedRef || hoverRef, btn.dataset.action);
+});
+
+document.addEventListener('click', e => {
+  if (!contextMenu.contains(e.target)) closeContextMenu();
+});
+
+const three = {
+  ready: false, renderer: null, scene: null, camera: null, raycaster: null, mouse: null,
+  pickables: [], markerMeshes: [], materials: new Map(), textureLoader: null, hoverBox: null, selectedBox: null, selectedFill: null,
+  target: null, yaw: Math.PI * 0.25, pitch: 0.9, distance: 68, drag: null,
+  keys: new Set(), moveFrame: 0, lastMoveTs: 0, moveSpeedMult: 1,
+  paintActive: false, paintChanged: false, paintLastRef: null,
+};
+
+function worldX(x) { return x - MAP_W * 0.5 + 0.5; }
+function worldZ(y) { return y - MAP_H * 0.5 + 0.5; }
+
+function initThreePreview() {
+  if (three.ready || !window.THREE) return;
+  three.renderer = new THREE.WebGLRenderer({ canvas: previewCanvas, antialias: true, alpha: false });
+  three.renderer.setClearColor(0x090b0c, 1);
+  three.scene = new THREE.Scene();
+  three.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
+  three.raycaster = new THREE.Raycaster();
+  three.mouse = new THREE.Vector2();
+  three.textureLoader = new THREE.TextureLoader();
+  three.target = new THREE.Vector3(0, 0, 0);
+  three.scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.68);
+  sun.position.set(24, 36, 18);
+  three.scene.add(sun);
+  three.hoverBox = makeOutline(0xd0d8bd);
+  three.selectedBox = makeOutline(0xf0d35a);
+  three.selectedFill = makeSelectionFill();
+  three.scene.add(three.hoverBox);
+  three.scene.add(three.selectedFill);
+  three.scene.add(three.selectedBox);
+  addThreeInputHandlers();
+  three.ready = true;
+  updateCamera();
+  startThreeKeyboardMoveLoop();
+}
+
+function makeOutline(color) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.03, 1.03, 1.03), new THREE.MeshBasicMaterial({ color, wireframe: true, depthTest: false }));
+  mesh.renderOrder = 20;
+  mesh.visible = false;
+  return mesh;
+}
+
+function makeSelectionFill() {
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0xf0d35a,
+    transparent: true,
+    opacity: 0.22,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.03, 1.03, 1.03), mat);
+  mesh.renderOrder = 19;
+  mesh.visible = false;
+  return mesh;
+}
+
+function textureUrl(id) {
+  const baked = window.DOOMTEST_TEXTURE_DATA;
+  return baked && baked[id] ? baked[id] : '';
+}
+
+function materialFor(id, color, transparent = false) {
+  const key = `${id}:${transparent ? 't' : 'o'}`;
+  if (three.materials.has(key)) return three.materials.get(key);
+  const params = { color: new THREE.Color(color || '#888888') };
+  if (transparent) {
+    params.transparent = true;
+    params.alphaTest = 0.15;
+    params.side = THREE.DoubleSide;
+  }
+  const mat = new THREE.MeshLambertMaterial(params);
+  const url = textureUrl(id);
+  if (url) {
+    three.textureLoader.load(url, tex => {
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestMipMapNearestFilter;
+      mat.color.set('#ffffff');
+      mat.map = tex;
+      mat.needsUpdate = true;
+      renderThree();
+    }, undefined, () => {
+      mat.map = null;
+      mat.color.set(color || '#888888');
+      mat.needsUpdate = true;
+      renderThree();
+    });
+  }
+  three.materials.set(key, mat);
+  return mat;
+}
+
+function clearThreeSceneContent() {
+  for (let i = three.scene.children.length - 1; i >= 0; i--) {
+    const obj = three.scene.children[i];
+    if (obj.userData && obj.userData.mapObject) three.scene.remove(obj);
+  }
+  three.pickables = [];
+  three.markerMeshes = [];
+}
+
+function addPickable(mesh, ref) {
+  mesh.userData.mapObject = true;
+  mesh.userData.ref = cloneRef(ref);
+  three.scene.add(mesh);
+  three.pickables.push(mesh);
+}
+
+function addInstancedPickable(geometry, material, items, options = {}) {
+  if (!items.length) return;
+  const mesh = new THREE.InstancedMesh(geometry, material, items.length);
+  const dummy = new THREE.Object3D();
+  mesh.userData.mapObject = true;
+  mesh.userData.billboard = !!options.billboard;
+  mesh.userData.items = items;
+  mesh.userData.refs = [];
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    dummy.position.set(item.x, item.y, item.z);
+    dummy.rotation.set(item.rx || 0, item.ry || 0, item.rz || 0);
+    dummy.scale.set(item.sx || 1, item.sy || 1, item.sz || 1);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    mesh.userData.refs.push(cloneRef(item.ref));
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  three.scene.add(mesh);
+  three.pickables.push(mesh);
+  if (mesh.userData.billboard) three.markerMeshes.push(mesh);
+}
+
+function pushInstance(groups, id, item) {
+  if (!groups.has(id)) groups.set(id, []);
+  groups.get(id).push(item);
+}
+
+function markerSpriteScale(id) {
+  const meta = window.DOOMTEST_TEXTURE_DATA_META && window.DOOMTEST_TEXTURE_DATA_META[id];
+  const size = meta && meta.size ? meta.size : [1, 1];
+  const aspect = Math.max(0.35, Math.min(1.6, size[0] / Math.max(1, size[1])));
+  const isActor = id === 'spawn_ru' || id === 'spawn_blu' || id === 'spawn_zombie' || id === 'spawn_goat' || id === 'spawn_player';
+  const height = isActor ? 1.15 : 0.62;
+  return { sx: height * aspect, sy: height };
+}
+
+function updateMarkerBillboards() {
+  if (!three.ready || !three.camera) return;
+  const dummy = new THREE.Object3D();
+  for (const mesh of three.markerMeshes) {
+    const items = mesh.userData.items || [];
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      const yaw = Math.atan2(three.camera.position.x - item.x, three.camera.position.z - item.z);
+      dummy.position.set(item.x, item.y, item.z);
+      dummy.rotation.set(0, yaw, 0);
+      dummy.scale.set(item.sx || 1, item.sy || 1, item.sz || 1);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+
+function rebuildThreeScene() {
+  initThreePreview();
+  if (!three.ready) return;
+  resizeThree();
+  clearThreeSceneContent();
+  const floorGeo = new THREE.PlaneGeometry(1, 1);
+  floorGeo.rotateX(-Math.PI / 2);
+  const wallGeo = new THREE.BoxGeometry(1, 1, 1);
+  const fenceHGeo = new THREE.BoxGeometry(1, 0.72, 0.12);
+  const fenceVGeo = new THREE.BoxGeometry(0.12, 0.72, 1);
+  const spriteGeo = new THREE.PlaneGeometry(1, 1);
+  const floorGroups = new Map();
+  const wallGroups = new Map();
+  const markerGroups = new Map();
+  const fenceHItems = [];
+  const fenceVItems = [];
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      const fid = (floors[y] && floors[y][x]) || 'grass';
+      pushInstance(floorGroups, fid, { x: worldX(x), y: 0, z: worldZ(y), ref: { view: 'preview', x, y, target: 'floor' } });
+      const wid = (walls[y] && walls[y][x]) || '';
+      if (wid && wid !== 'wall_none') {
+        pushInstance(wallGroups, wid, { x: worldX(x), y: 0.5, z: worldZ(y), ref: { view: 'preview', x, y, target: 'wall' } });
+      }
+      const mid = (markers[y] && markers[y][x]) || '';
+      if (mid) {
+        const scale = markerSpriteScale(mid);
+        pushInstance(markerGroups, mid, {
+          x: worldX(x), y: 0.08 + scale.sy * 0.5, z: worldZ(y),
+          sx: scale.sx, sy: scale.sy, ref: { view: 'preview', x, y, target: 'marker' }
+        });
+      }
+    }
+  }
+  ensureFenceArrays();
+  for (let y = 0; y <= MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      if (!fenceH[y] || fenceH[y][x] !== 'wall_fence') continue;
+      fenceHItems.push({ x: worldX(x), y: 0.36, z: y - MAP_H * 0.5, ref: { view: 'preview', x, y, target: 'fenceH' } });
+    }
+  }
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x <= MAP_W; x++) {
+      if (!fenceV[y] || fenceV[y][x] !== 'wall_fence') continue;
+      fenceVItems.push({ x: x - MAP_W * 0.5, y: 0.36, z: worldZ(y), ref: { view: 'preview', x, y, target: 'fenceV' } });
+    }
+  }
+  for (const [id, items] of floorGroups) {
+    const tile = TILE_BY_ID[id] || TILE_BY_ID.grass;
+    addInstancedPickable(floorGeo, materialFor(id, tile.color), items);
+  }
+  for (const [id, items] of wallGroups) {
+    const tile = TILE_BY_ID[id];
+    addInstancedPickable(wallGeo, materialFor(id, tile ? tile.color : '#888888'), items);
+  }
+  for (const [id, items] of markerGroups) {
+    const tile = TILE_BY_ID[id];
+    addInstancedPickable(spriteGeo, materialFor(id, tile ? (tile.dot || tile.color) : '#ffffff', true), items, { billboard: true });
+  }
+  addInstancedPickable(fenceHGeo, materialFor('wall_fence', TILE_BY_ID.wall_fence.color, true), fenceHItems);
+  addInstancedPickable(fenceVGeo, materialFor('wall_fence', TILE_BY_ID.wall_fence.color, true), fenceVItems);
+  updateThreeOutlines();
+  renderThree();
+}
+
+function resizeThree() {
+  if (!three.ready) return;
+  const rect = canvasWrap.getBoundingClientRect();
+  const w = Math.max(1, Math.floor(rect.width));
+  const h = Math.max(1, Math.floor(rect.height));
+  three.renderer.setPixelRatio(window.devicePixelRatio || 1);
+  three.renderer.setSize(w, h, false);
+  three.camera.aspect = w / h;
+  three.camera.updateProjectionMatrix();
+}
+
+function updateCamera() {
+  if (!three.camera || !three.target) return;
+  three.pitch = Math.max(0.18, Math.min(1.35, three.pitch));
+  three.distance = Math.max(8, Math.min(180, three.distance));
+  const cp = Math.cos(three.pitch);
+  const sp = Math.sin(three.pitch);
+  three.camera.position.set(
+    three.target.x + Math.sin(three.yaw) * cp * three.distance,
+    three.target.y + sp * three.distance,
+    three.target.z + Math.cos(three.yaw) * cp * three.distance
+  );
+  three.camera.lookAt(three.target);
+  updateMarkerBillboards();
+  renderThree();
+}
+
+function renderThree() {
+  if (!three.ready) return;
+  resizeThree();
+  updateMarkerBillboards();
+  three.renderer.render(three.scene, three.camera);
+}
+
+function moveThreeCamera(dt) {
+  if (!three.ready || activeView !== 'preview' || !three.target || !three.keys.size) return;
+  const forwardInput = (three.keys.has('w') ? 1 : 0) - (three.keys.has('s') ? 1 : 0);
+  const strafeInput = (three.keys.has('d') ? 1 : 0) - (three.keys.has('a') ? 1 : 0);
+  const liftInput = (three.keys.has('q') ? 1 : 0) - (three.keys.has('z') ? 1 : 0);
+  if (!forwardInput && !strafeInput && !liftInput) return;
+
+  const forward = new THREE.Vector3(-Math.sin(three.yaw), 0, -Math.cos(three.yaw));
+  const right = new THREE.Vector3(Math.cos(three.yaw), 0, -Math.sin(three.yaw));
+  const move = new THREE.Vector3();
+  move.addScaledVector(forward, forwardInput);
+  move.addScaledVector(right, strafeInput);
+  if (move.lengthSq() > 0.0001) move.normalize();
+
+  const speed = Math.max(8, three.distance * 0.55) * three.moveSpeedMult;
+  three.target.addScaledVector(move, speed * dt);
+  three.target.y = Math.max(0, Math.min(60, three.target.y + liftInput * speed * dt));
+  updateCamera();
+}
+
+function startThreeKeyboardMoveLoop() {
+  if (three.moveFrame || !window.requestAnimationFrame) return;
+  const tick = ts => {
+    const last = three.lastMoveTs || ts;
+    three.lastMoveTs = ts;
+    moveThreeCamera(Math.min(0.05, (ts - last) / 1000));
+    three.moveFrame = window.requestAnimationFrame(tick);
+  };
+  three.moveFrame = window.requestAnimationFrame(tick);
+}
+
+function boxForRef(ref) {
+  const box = { pos: new THREE.Vector3(0, 0, 0), scale: new THREE.Vector3(1.03, 1.03, 1.03) };
+  if (!ref) return box;
+  if (ref.target === 'floor') {
+    box.pos.set(worldX(ref.x), 0.04, worldZ(ref.y));
+    box.scale.set(1.05, 0.08, 1.05);
+  } else if (ref.target === 'wall') {
+    box.pos.set(worldX(ref.x), 0.5, worldZ(ref.y));
+    box.scale.set(1.06, 1.06, 1.06);
+  } else if (ref.target === 'marker') {
+    const scale = markerSpriteScale(refId(ref));
+    box.pos.set(worldX(ref.x), 0.08 + scale.sy * 0.5, worldZ(ref.y));
+    box.scale.set(scale.sx + 0.16, scale.sy + 0.16, 0.16);
+  } else if (ref.target === 'fenceH') {
+    box.pos.set(worldX(ref.x), 0.36, ref.y - MAP_H * 0.5);
+    box.scale.set(1.06, 0.78, 0.16);
+  } else if (ref.target === 'fenceV') {
+    box.pos.set(ref.x - MAP_W * 0.5, 0.36, worldZ(ref.y));
+    box.scale.set(0.16, 0.78, 1.06);
+  }
+  return box;
+}
+
+function placeOutline(mesh, ref) {
+  if (!mesh) return;
+  const id = refId(ref);
+  mesh.visible = !!ref && (ref.target === 'floor' || !!id);
+  if (!mesh.visible) return;
+  const box = boxForRef(ref);
+  mesh.position.copy(box.pos);
+  mesh.scale.copy(box.scale);
+  if (ref.target === 'marker' && three.camera) {
+    mesh.rotation.y = Math.atan2(three.camera.position.x - box.pos.x, three.camera.position.z - box.pos.z);
+  } else {
+    mesh.rotation.set(0, 0, 0);
+  }
+}
+
+function placeSelectionFill(ref) {
+  const mesh = three.selectedFill;
+  if (!mesh) return;
+  const id = refId(ref);
+  mesh.visible = !!ref && (ref.target === 'floor' || !!id);
+  if (!mesh.visible) return;
+  const box = boxForRef(ref);
+  mesh.position.copy(box.pos);
+  mesh.scale.copy(box.scale);
+  if (ref.target === 'floor') mesh.scale.y = 0.035;
+  if (ref.target === 'marker') mesh.rotation.y = three.camera ? Math.atan2(three.camera.position.x - box.pos.x, three.camera.position.z - box.pos.z) : 0;
+  else mesh.rotation.set(0, 0, 0);
+}
+
+function updateThreeOutlines() {
+  if (!three.ready) return;
+  placeOutline(three.hoverBox, hoverRef);
+  placeSelectionFill(selectedRef);
+  placeOutline(three.selectedBox, selectedRef);
+  renderThree();
+}
+
+function pickThreeRef(e) {
+  if (!three.ready) return null;
+  const rect = previewCanvas.getBoundingClientRect();
+  three.mouse.x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+  three.mouse.y = -(((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1);
+  three.raycaster.setFromCamera(three.mouse, three.camera);
+  const hits = three.raycaster.intersectObjects(three.pickables, false);
+  if (!hits.length) return null;
+  const hit = hits[0];
+  const refs = hit.object.userData.refs;
+  return cloneRef(refs ? refs[hit.instanceId] : hit.object.userData.ref);
+}
+
+function addThreeInputHandlers() {
+  previewCanvas.addEventListener('mousemove', e => {
+    if (three.paintActive) {
+      const ref = pickThreeRef(e);
+      setHoverRef(ref);
+      if (ref && !refEquals(three.paintLastRef, ref)) {
+        three.paintChanged = paintActiveTileAtRef(ref, false) || three.paintChanged;
+        three.paintLastRef = cloneRef(ref);
+      }
+      return;
+    }
+    if (three.drag) {
+      const dx = e.clientX - three.drag.x;
+      const dy = e.clientY - three.drag.y;
+      three.drag.x = e.clientX;
+      three.drag.y = e.clientY;
+      three.drag.moved = three.drag.moved || Math.abs(e.clientX - three.drag.startX) + Math.abs(e.clientY - three.drag.startY) > 4;
+      if (three.drag.mode === 'pan') {
+        const right = new THREE.Vector3().setFromMatrixColumn(three.camera.matrix, 0);
+        const up = new THREE.Vector3().setFromMatrixColumn(three.camera.matrix, 1);
+        const scale = three.distance * 0.0018;
+        three.target.addScaledVector(right, -dx * scale);
+        three.target.addScaledVector(up, dy * scale);
+      } else {
+        three.yaw -= dx * 0.008;
+        three.pitch += dy * 0.006;
+      }
+      updateCamera();
+      return;
+    }
+    setHoverRef(pickThreeRef(e));
+  });
+  previewCanvas.addEventListener('mousedown', e => {
+    previewCanvas.focus();
+    closeContextMenu();
+    if (e.button === 1) {
+      e.preventDefault();
+      three.drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false, mode: e.shiftKey ? 'pan' : 'orbit', button: 1 };
+      return;
+    }
+    if (e.button === 0 && e.shiftKey) {
+      e.preventDefault();
+      const ref = pickThreeRef(e);
+      if (!ref) return;
+      pushHistory();
+      three.paintActive = true;
+      three.paintChanged = paintActiveTileAtRef(ref, false);
+      three.paintLastRef = cloneRef(ref);
+      return;
+    }
+    if (e.button === 0) setSelectedRef(pickThreeRef(e));
+    if (e.button === 2) {
+      e.preventDefault();
+      three.drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false, mode: e.shiftKey ? 'pan' : 'orbit', button: 2, contextRef: pickThreeRef(e) };
+    }
+  });
+  function endThreePaintStroke() {
+    if (!three.paintActive) return;
+    three.paintActive = false;
+    three.paintLastRef = null;
+    if (!three.paintChanged) {
+      history.pop();
+      historyIdx = history.length - 1;
+      updateStatusHistory();
+    } else {
+      updateStatusHistory();
+    }
+    three.paintChanged = false;
+  }
+  previewCanvas.addEventListener('mouseup', e => {
+    const drag = three.drag;
+    three.drag = null;
+    if (drag && e.button === 2 && !drag.moved) {
+      const ref = drag.contextRef || pickThreeRef(e);
+      setSelectedRef(ref);
+      openContextMenu(ref, e.clientX, e.clientY);
+    }
+    endThreePaintStroke();
+  });
+  previewCanvas.addEventListener('mouseleave', () => {
+    three.drag = null;
+    endThreePaintStroke();
+    setHoverRef(null);
+  });
+  previewCanvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    if ((three.drag && three.drag.button === 2) || (e.buttons & 2)) {
+      three.moveSpeedMult = Math.max(0.15, Math.min(8, three.moveSpeedMult * (e.deltaY > 0 ? 0.86 : 1.16)));
+      setSelectionStatus(`3D move speed ${three.moveSpeedMult.toFixed(2)}x`);
+      return;
+    }
+    three.distance *= e.deltaY > 0 ? 1.1 : 0.9;
+    updateCamera();
+  }, { passive: false });
+  previewCanvas.addEventListener('dblclick', e => {
+    const ref = pickThreeRef(e) || selectedRef || hoverRef;
+    if (!ref) return;
+    three.target.set(worldX(Math.max(0, Math.min(MAP_W - 1, ref.x))), 0.25, worldZ(Math.max(0, Math.min(MAP_H - 1, ref.y))));
+    updateCamera();
+  });
+  previewCanvas.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+function renderPreview3D() {
+  if (!window.THREE) {
+    hoverHelper.innerHTML = '<div>Three.js failed to load.</div>';
+    return;
+  }
+  initThreePreview();
+  rebuildThreeScene();
+}
+
+function drawCell(x, y) {
+  if (x < 0 || x >= MAP_W || y < 0 || y >= MAP_H) return;
+  const px = x * CELL, py = y * CELL;
+
+  // Floor
+  const fid = (floors[y] && floors[y][x]) || 'grass';
+  const ft = TILE_BY_ID[fid] || TILE_BY_ID['grass'];
+  ctx.fillStyle = ft.color;
+  ctx.fillRect(px, py, CELL, CELL);
+
+  // Wall overlay
+  const wid = (walls[y] && walls[y][x]) || '';
+  if (wid && wid !== 'wall_none') {
+    const wt = TILE_BY_ID[wid];
+    if (wt) {
+      ctx.fillStyle = wt.color + 'cc'; // semi-transparent over floor
+      ctx.fillRect(px, py, CELL, CELL);
+      // hatching for wall cells
+      ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      for (let i = 0; i < CELL; i += 4) {
+        ctx.moveTo(px+i, py);
+        ctx.lineTo(px, py+i);
+        ctx.moveTo(px+CELL, py+i);
+        ctx.lineTo(px+i, py+CELL);
+      }
+      ctx.stroke();
+    }
+  }
+
+  // Marker
+  const mid = (markers[y] && markers[y][x]) || '';
+  if (mid) {
+    const mt = TILE_BY_ID[mid];
+    if (mt) {
+      const cx2 = px + CELL/2, cy2 = py + CELL/2;
+      if (mid === 'spawn_player') {
+        // Larger magenta circle with 'P' label — reads as special/unique.
+        const r = Math.max(3, Math.floor(CELL * 0.42));
+        ctx.fillStyle = '#FF00FF';
+        ctx.beginPath();
+        ctx.arc(cx2, cy2, r, 0, Math.PI*2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        // 'P' label centred in the circle
+        const fontSize = Math.max(6, Math.floor(CELL * 0.45));
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${fontSize}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('P', cx2, cy2);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+      } else {
+        const r = Math.max(2, Math.floor(CELL * 0.28));
+        ctx.fillStyle = mt.dot || mt.color;
+        ctx.beginPath();
+        ctx.arc(cx2, cy2, r, 0, Math.PI*2);
+        ctx.fill();
+        // thin ring
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Grid line
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 0.5;
+  ctx.strokeRect(px + 0.5, py + 0.5, CELL - 1, CELL - 1);
+}
+
+function drawFenceEdges(targetCtx) {
+  ensureFenceArrays();
+  const tile = TILE_BY_ID['wall_fence'];
+  const color = tile ? tile.color : '#6f7b73';
+  targetCtx.save();
+  targetCtx.strokeStyle = color;
+  targetCtx.lineWidth = Math.max(2, CELL * 0.18);
+  targetCtx.lineCap = 'square';
+  targetCtx.setLineDash([]);
+
+  for (let y = 0; y <= MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      if (!fenceH[y] || fenceH[y][x] !== 'wall_fence') continue;
+      const yy = y * CELL;
+      targetCtx.beginPath();
+      targetCtx.moveTo(x * CELL, yy);
+      targetCtx.lineTo((x + 1) * CELL, yy);
+      targetCtx.stroke();
+    }
+  }
+
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x <= MAP_W; x++) {
+      if (!fenceV[y] || fenceV[y][x] !== 'wall_fence') continue;
+      const xx = x * CELL;
+      targetCtx.beginPath();
+      targetCtx.moveTo(xx, y * CELL);
+      targetCtx.lineTo(xx, (y + 1) * CELL);
+      targetCtx.stroke();
+    }
+  }
+  targetCtx.restore();
+}
+
+function drawSelection() {
+  if (!selection) return;
+  const { x0, y0, x1, y1 } = normalizeRect(selection);
+  ctx.strokeStyle = '#5af';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 3]);
+  ctx.strokeRect(x0*CELL, y0*CELL, (x1-x0+1)*CELL, (y1-y0+1)*CELL);
+  ctx.setLineDash([]);
+}
+
+function normalizeRect(r) {
+  return {
+    x0: Math.min(r.x0, r.x1), y0: Math.min(r.y0, r.y1),
+    x1: Math.max(r.x0, r.x1), y1: Math.max(r.y0, r.y1),
+  };
+}
+
+/* =========================================================
+   MOUSE INTERACTION
+   ========================================================= */
+function cellFromEvent(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.floor((e.clientX - rect.left) / CELL);
+  const y = Math.floor((e.clientY - rect.top)  / CELL);
+  return { x: Math.max(0, Math.min(MAP_W - 1, x)),
+           y: Math.max(0, Math.min(MAP_H - 1, y)) };
+}
+
+function fenceEdgeFromEvent(e) {
+  const rect = canvas.getBoundingClientRect();
+  const rawX = (e.clientX - rect.left) / CELL;
+  const rawY = (e.clientY - rect.top) / CELL;
+  const x = Math.max(0, Math.min(MAP_W - 1, Math.floor(rawX)));
+  const y = Math.max(0, Math.min(MAP_H - 1, Math.floor(rawY)));
+  const lx = rawX - Math.floor(rawX);
+  const ly = rawY - Math.floor(rawY);
+  const left = lx;
+  const right = 1.0 - lx;
+  const top = ly;
+  const bottom = 1.0 - ly;
+  const minDist = Math.min(left, right, top, bottom);
+
+  if (minDist === left)
+    return { axis: 'v', x: x, y: y };
+  if (minDist === right)
+    return { axis: 'v', x: x + 1, y: y };
+  if (minDist === top)
+    return { axis: 'h', x: x, y: y };
+  return { axis: 'h', x: x, y: y + 1 };
+}
+
+function setFenceEdge(edge, value) {
+  if (!edge) return;
+  ensureFenceArrays();
+  if (edge.axis === 'h') {
+    if (edge.y < 0 || edge.y > MAP_H || edge.x < 0 || edge.x >= MAP_W) return;
+    fenceH[edge.y][edge.x] = value ? 'wall_fence' : '';
+  } else {
+    if (edge.y < 0 || edge.y >= MAP_H || edge.x < 0 || edge.x > MAP_W) return;
+    fenceV[edge.y][edge.x] = value ? 'wall_fence' : '';
+  }
+}
+
+function clearFenceEdgesTouchingCell(x, y) {
+  ensureFenceArrays();
+  if (x < 0 || x >= MAP_W || y < 0 || y >= MAP_H) return;
+  fenceH[y][x] = '';
+  fenceH[y + 1][x] = '';
+  fenceV[y][x] = '';
+  fenceV[y][x + 1] = '';
+}
+
+const NO_REPEAT_PANEL_FALLBACK = {
+  wall_house_photo: 'wall_house_inside',
+  wall_mil_window_inside: 'wall_mil_inside'
+};
+
+const DISALLOWED_BUILDING_WALL_FALLBACK = {
+  wall_concrete: 'wall_mil_wall2_outside',
+  wall_mil_ext: 'wall_mil_wall2_outside',
+  wall_mil_panel: 'wall_mil_wall2_outside',
+  wall_armapbr: 'wall_mil_wall2_outside'
+};
+
+function sanitizeDisallowedBuildingWalls(layer = walls) {
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      const replacement = DISALLOWED_BUILDING_WALL_FALLBACK[layer[y][x]];
+      if (replacement)
+        layer[y][x] = replacement;
+    }
+  }
+}
+
+function isNoRepeatPanel(id) {
+  return !!NO_REPEAT_PANEL_FALLBACK[id];
+}
+
+function hasAdjacentSameWall(layer, x, y, id) {
+  return (
+    (x > 0 && layer[y][x - 1] === id) ||
+    (x < MAP_W - 1 && layer[y][x + 1] === id) ||
+    (y > 0 && layer[y - 1][x] === id) ||
+    (y < MAP_H - 1 && layer[y + 1][x] === id)
+  );
+}
+
+function sanitizeNoRepeatWallPanels(layer = walls) {
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      const id = layer[y][x];
+      if (!isNoRepeatPanel(id)) continue;
+      if ((x > 0 && layer[y][x - 1] === id) || (y > 0 && layer[y - 1][x] === id)) {
+        layer[y][x] = NO_REPEAT_PANEL_FALLBACK[id];
+      }
+    }
+  }
+}
+
+function isDoorSupportWall(id) {
+  return !!id && id !== 'wall_none' && id !== 'wall_fence' && id !== 'wall_border' && id !== 'wall_border_alpha';
+}
+
+function touchesFenceEdge(x, y) {
+  ensureFenceArrays();
+  return !!(
+    (fenceH[y] && fenceH[y][x]) ||
+    (fenceH[y + 1] && fenceH[y + 1][x]) ||
+    (fenceV[y] && fenceV[y][x]) ||
+    (fenceV[y] && fenceV[y][x + 1])
+  );
+}
+
+function isValidDoorMarker(x, y) {
+  if (x <= 0 || x >= MAP_W - 1 || y <= 0 || y >= MAP_H - 1) return false;
+  if (touchesFenceEdge(x, y)) return false;
+  if (walls[y][x] === 'wall_fence') return false;
+
+  const horizontalWall = isDoorSupportWall(walls[y][x - 1]) && isDoorSupportWall(walls[y][x + 1]);
+  const verticalWall = isDoorSupportWall(walls[y - 1][x]) && isDoorSupportWall(walls[y + 1][x]);
+  return horizontalWall || verticalWall;
+}
+
+function doorOrientation(x, y) {
+  if (!inMapCell(x, y)) return '';
+  const horizontalWall = isDoorSupportWall(walls[y][x - 1]) && isDoorSupportWall(walls[y][x + 1]);
+  const verticalWall = isDoorSupportWall(walls[y - 1] && walls[y - 1][x]) && isDoorSupportWall(walls[y + 1] && walls[y + 1][x]);
+  if (horizontalWall && !verticalWall) return 'north-south';
+  if (verticalWall && !horizontalWall) return 'east-west';
+  if (horizontalWall) return 'north-south';
+  if (verticalWall) return 'east-west';
+  return '';
+}
+
+function clearDoorApproach(x, y) {
+  const orientation = doorOrientation(x, y);
+  const cells = orientation === 'north-south'
+    ? [[x, y - 1], [x, y + 1]]
+    : orientation === 'east-west'
+      ? [[x - 1, y], [x + 1, y]]
+      : [];
+  for (const [ax, ay] of cells) {
+    if (!inMapCell(ax, ay)) continue;
+    walls[ay][ax] = '';
+    if (markers[ay][ax] !== 'spawn_player') markers[ay][ax] = '';
+    clearFenceEdgesTouchingCell(ax, ay);
+    const floorId = floors[ay] && floors[ay][ax];
+    if (floorId === 'water' || floorId === 'floor_psky') floors[ay][ax] = 'dirt2';
+  }
+}
+
+function placeDoorOpening(x, y) {
+  if (!inMapCell(x, y)) return false;
+  walls[y][x] = '';
+  clearFenceEdgesTouchingCell(x, y);
+  if (isValidDoorMarker(x, y)) markers[y][x] = 'door';
+  clearDoorApproach(x, y);
+  return true;
+}
+
+function repairDoorAccess() {
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      if (markers[y][x] === 'door') clearDoorApproach(x, y);
+    }
+  }
+}
+
+function findDoorAccessIssues() {
+  const issues = [];
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      if (markers[y][x] !== 'door') continue;
+      const orientation = doorOrientation(x, y);
+      const cells = orientation === 'north-south'
+        ? [[x, y - 1], [x, y + 1]]
+        : orientation === 'east-west'
+          ? [[x - 1, y], [x + 1, y]]
+          : [];
+      for (const [ax, ay] of cells) {
+        if (!inMapCell(ax, ay) || walls[ay][ax] || touchesFenceEdge(ax, ay))
+          issues.push({ x, y, blockedX: ax, blockedY: ay });
+      }
+    }
+  }
+  return issues;
+}
+
+function sanitizeDoorMarkers() {
+  repairDoorAccess();
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      if (markers[y][x] === 'door' && !isValidDoorMarker(x, y))
+        markers[y][x] = '';
+    }
+  }
+}
+
+function paintCell(x, y) {
+  if (x < 0 || x >= MAP_W || y < 0 || y >= MAP_H) return;
+  const tile = TILE_BY_ID[activeTileId];
+  if (!tile) return;
+
+  if (activeLayer === 'floor') {
+    if (tile.layer === 'floor') floors[y][x] = activeTileId;
+  } else if (activeLayer === 'wall') {
+    if (tile.layer === 'wall') {
+      if (tile.fenceEdge) {
+        setFenceEdge(activeFenceEdge || { axis: 'h', x, y }, true);
+      } else if (tile.noWall) {
+        walls[y][x] = '';
+        clearFenceEdgesTouchingCell(x, y);
+      } else {
+        if (tile.noRepeatPanel && hasAdjacentSameWall(walls, x, y, activeTileId)) return;
+        walls[y][x] = activeTileId;
+      }
+    }
+  } else if (activeLayer === 'marker') {
+    if (tile.layer === 'marker') {
+      if (activeTileId === 'door' && !isValidDoorMarker(x, y)) return;
+      // Single-instance enforcement: clear any previous occurrence before placing.
+      if (tile.singleInstance) {
+        for (let sy = 0; sy < MAP_H; sy++) {
+          for (let sx = 0; sx < MAP_W; sx++) {
+            if (markers[sy][sx] === activeTileId) {
+              markers[sy][sx] = '';
+              drawCell(sx, sy);
+            }
+          }
+        }
+      }
+      markers[y][x] = activeTileId;
+    }
+  }
+  if (tile.fenceEdge || tile.noWall)
+    renderAll();
+  else {
+    drawCell(x, y);
+    drawFenceEdges(ctx);
+    drawSelection();
+  }
+}
+
+// Paint an NxN brush square centred on (cx, cy), clamped to map bounds.
+// Eyedrop always operates 1x1 on the centre cell only.
+// spawn_player is always 1x1 regardless of brushSize (single-instance marker).
+function paintBrush(cx, cy) {
+  const tile = TILE_BY_ID[activeTileId];
+  if (brushSize <= 1 || (tile && tile.singleInstance)) {
+    paintCell(cx, cy);
+    return;
+  }
+  const half = Math.floor(brushSize / 2);
+  for (let dy = -half; dy < brushSize - half; dy++) {
+    for (let dx = -half; dx < brushSize - half; dx++) {
+      paintCell(cx + dx, cy + dy);
+    }
+  }
+  drawSelection();
+}
+
+// Draw the brush outline preview over the canvas at cell (cx, cy).
+// Does NOT modify any map data. Call after renderAll/drawCell to overlay on top.
+function drawBrushPreview(cx, cy) {
+  if (brushSize <= 1) {
+    // Single-cell highlight — thin cyan stroke
+    ctx.strokeStyle = '#5af';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([]);
+    ctx.strokeRect(cx * CELL + 1, cy * CELL + 1, CELL - 2, CELL - 2);
+    return;
+  }
+  const half = Math.floor(brushSize / 2);
+  const x0 = cx - half;
+  const y0 = cy - half;
+  ctx.strokeStyle = '#5af';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 3]);
+  ctx.strokeRect(x0 * CELL + 0.5, y0 * CELL + 0.5, brushSize * CELL - 1, brushSize * CELL - 1);
+  ctx.setLineDash([]);
+}
+
+// Erase the old brush preview by re-drawing all cells the outline covered.
+function eraseBrushPreview(cx, cy) {
+  if (cx === null || cy === null) return;
+  if (brushSize <= 1) {
+    drawCell(cx, cy);
+    return;
+  }
+  const half = Math.floor(brushSize / 2);
+  for (let dy = -half; dy < brushSize - half; dy++) {
+    for (let dx = -half; dx < brushSize - half; dx++) {
+      const tx = cx + dx, ty = cy + dy;
+      if (tx >= 0 && tx < MAP_W && ty >= 0 && ty < MAP_H) drawCell(tx, ty);
+    }
+  }
+  // Also erase the border cells one step outside the brush that the stroke rect overlaps
+  drawCell(Math.max(0, cx - half - 1), cy);
+  drawCell(Math.min(MAP_W - 1, cx - half + brushSize), cy);
+  drawCell(cx, Math.max(0, cy - half - 1));
+  drawCell(cx, Math.min(MAP_H - 1, cy - half + brushSize));
+}
+
+function updateBrushDisplay() {
+  document.getElementById('brush-val').textContent = brushSize;
+  document.getElementById('brush-val2').textContent = brushSize;
+  const workspaceActive = document.getElementById('workspace-active');
+  if (workspaceActive)
+    workspaceActive.textContent = `Layer: ${activeLayer} | Tile: ${activeTileId} | Brush ${brushSize}x${brushSize}`;
+}
+
+function setBrushSize(n) {
+  brushSize = Math.max(BRUSH_MIN, Math.min(BRUSH_MAX, n));
+  localStorage.setItem('doomtest_brushSize', brushSize);
+  updateBrushDisplay();
+}
+
+function eraseMarker(x, y) {
+  if (x < 0 || x >= MAP_W || y < 0 || y >= MAP_H) return;
+  markers[y][x] = '';
+  drawCell(x, y);
+}
+
+function eyedrop(x, y) {
+  if (x < 0 || x >= MAP_W || y < 0 || y >= MAP_H) return;
+  // Pick from active layer
+  let id = '';
+  if (activeLayer === 'floor')  id = floors[y][x]  || '';
+  if (activeLayer === 'wall') {
+    id = walls[y][x] || '';
+    if (!id && activeFenceEdge) {
+      if (activeFenceEdge.axis === 'h')
+        id = (fenceH[activeFenceEdge.y] && fenceH[activeFenceEdge.y][activeFenceEdge.x]) || '';
+      else
+        id = (fenceV[activeFenceEdge.y] && fenceV[activeFenceEdge.y][activeFenceEdge.x]) || '';
+    }
+  }
+  if (activeLayer === 'marker') id = markers[y][x] || '';
+  if (id && TILE_BY_ID[id]) selectTile(id);
+}
+
+let lastPaintCell = null;
+
+canvas.addEventListener('mousedown', e => {
+  e.preventDefault();
+  const cell = cellFromEvent(e);
+  activeFenceEdge = fenceEdgeFromEvent(e);
+  closeContextMenu();
+  if (e.altKey && e.button === 0) {
+    isSelecting = true;
+    selStart = cell;
+    selection = { x0: cell.x, y0: cell.y, x1: cell.x, y1: cell.y };
+    setSelectedRef(null);
+    renderAll();
+    return;
+  }
+  if (e.button === 2) {
+    const ref = topRefAtCell(cell.x, cell.y, 'plan', activeFenceEdge);
+    setHoverRef(ref);
+    setSelectedRef(ref);
+    openContextMenu(ref, e.clientX, e.clientY);
+    return;
+  }
+  if (e.button !== 0) return;
+  // Left-click = paint
+  isPainting = true;
+  pushHistory();
+  lastPaintCell = cell;
+  paintBrush(cell.x, cell.y);
+  setSelectedRef(topRefAtCell(cell.x, cell.y, 'plan', activeFenceEdge));
+  updateStatusCell(cell.x, cell.y);
+});
+
+canvas.addEventListener('mousemove', e => {
+  const cell = cellFromEvent(e);
+  activeFenceEdge = fenceEdgeFromEvent(e);
+  updateStatusCell(cell.x, cell.y);
+
+  if (isSelecting) {
+    selection = { x0: selStart.x, y0: selStart.y, x1: cell.x, y1: cell.y };
+    renderAll();
+    updateStatusSel();
+    // No brush preview during rect-select
+    lastHoverCell = null;
+    return;
+  }
+  if (isEydropping) {
+    eyedrop(cell.x, cell.y);
+    return;
+  }
+  if (isPainting) {
+    if (!lastPaintCell || lastPaintCell.x !== cell.x || lastPaintCell.y !== cell.y) {
+      lastPaintCell = cell;
+      paintBrush(cell.x, cell.y);
+    }
+  }
+  if (!isPainting) {
+    setHoverRef(topRefAtCell(cell.x, cell.y, 'plan', activeFenceEdge));
+  }
+
+  // Brush preview outline: erase old position then draw at new position.
+  if (lastHoverCell && (lastHoverCell.x !== cell.x || lastHoverCell.y !== cell.y)) {
+    eraseBrushPreview(lastHoverCell.x, lastHoverCell.y);
+  }
+  lastHoverCell = cell;
+  drawBrushPreview(cell.x, cell.y);
+});
+
+canvas.addEventListener('mouseup', e => {
+  isPainting = false;
+  isEydropping = false;
+  isSelecting = false;
+  selStart = null;
+});
+
+canvas.addEventListener('mouseleave', () => {
+  // Erase the hover preview when the mouse leaves the canvas
+  if (lastHoverCell) {
+    eraseBrushPreview(lastHoverCell.x, lastHoverCell.y);
+    lastHoverCell = null;
+  }
+  setHoverRef(null);
+  isPainting = false;
+  isEydropping = false;
+});
+
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+/* =========================================================
+   KEYBOARD
+   ========================================================= */
+document.addEventListener('keydown', e => {
+  const ctrl = e.ctrlKey || e.metaKey;
+  const tag = document.activeElement ? document.activeElement.tagName : '';
+  const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if (isTyping) return;
+  const moveKey = e.key.toLowerCase();
+  if (activeView === 'preview' && !ctrl && ['w', 'a', 's', 'd', 'q', 'z'].includes(moveKey)) {
+    e.preventDefault();
+    three.keys.add(moveKey);
+    startThreeKeyboardMoveLoop();
+    return;
+  }
+  if (ctrl && e.key === 'z') { e.preventDefault(); undo(); }
+  if (ctrl && (e.key === 'y' || (e.shiftKey && e.key === 'Z'))) { e.preventDefault(); redo(); }
+  if (ctrl && e.key.toLowerCase() === 'c') { e.preventDefault(); copySelection(); }
+  if (ctrl && e.key.toLowerCase() === 'v') { e.preventDefault(); pasteClipboard(); }
+  if (e.key.toLowerCase() === 'h') {
+    e.preventDefault();
+    hoverHelperVisible = !hoverHelperVisible;
+    localStorage.setItem('doomtest_hoverHelper', hoverHelperVisible ? '1' : '0');
+    updateHoverHelper();
+  }
+  if (e.key === 'Escape') {
+    selection = null;
+    setSelectedRef(null);
+    closeContextMenu();
+    renderAll();
+    updateStatusSel();
+  }
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    if (selectedRef) {
+      e.preventDefault();
+      mutateRef(selectedRef, 'delete');
+    } else if (selection) {
+      e.preventDefault();
+      pushHistory();
+      clearSelection();
+    }
+  }
+
+  // Brush sizing: [ shrinks, ] grows.
+  // Guard: do not fire when the user is typing in an input or textarea.
+  if (e.key === '[') { e.preventDefault(); setBrushSize(brushSize - 1); }
+  if (e.key === ']') { e.preventDefault(); setBrushSize(brushSize + 1); }
+});
+
+document.addEventListener('keyup', e => {
+  const key = e.key.toLowerCase();
+  if (three.keys.has(key)) {
+    e.preventDefault();
+    three.keys.delete(key);
+  }
+});
+
+window.addEventListener('blur', () => {
+  three.keys.clear();
+});
+
+function copySelection() {
+  const source = selection ? normalizeRect(selection) : selectedRef ? {
+    x0: Math.max(0, Math.min(MAP_W - 1, selectedRef.x)),
+    y0: Math.max(0, Math.min(MAP_H - 1, selectedRef.y)),
+    x1: Math.max(0, Math.min(MAP_W - 1, selectedRef.x)),
+    y1: Math.max(0, Math.min(MAP_H - 1, selectedRef.y)),
+  } : null;
+  if (!source) {
+    setSelectionStatus('Copy needs a selected tile or Shift-drag selection');
+    return;
+  }
+  const { x0, y0, x1, y1 } = source;
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  const cf = [], cw = [], cm = [], cfh = [], cfv = [];
+  for (let dy = 0; dy < h; dy++) {
+    cf.push([]); cw.push([]); cm.push([]);
+    for (let dx = 0; dx < w; dx++) {
+      cf[dy].push((floors[y0+dy]  && floors[y0+dy][x0+dx])  || 'grass');
+      cw[dy].push((walls[y0+dy]   && walls[y0+dy][x0+dx])   || '');
+      cm[dy].push((markers[y0+dy] && markers[y0+dy][x0+dx]) || '');
+    }
+  }
+  for (let dy = 0; dy <= h; dy++) {
+    cfh.push([]);
+    for (let dx = 0; dx < w; dx++)
+      cfh[dy].push((fenceH[y0+dy] && fenceH[y0+dy][x0+dx]) || '');
+  }
+  for (let dy = 0; dy < h; dy++) {
+    cfv.push([]);
+    for (let dx = 0; dx <= w; dx++)
+      cfv[dy].push((fenceV[y0+dy] && fenceV[y0+dy][x0+dx]) || '');
+  }
+  clipboard = { w, h, floors: cf, walls: cw, markers: cm, fenceH: cfh, fenceV: cfv };
+  setSelectionStatus(`Copied ${w}x${h}`);
+}
+
+function pasteClipboard() {
+  if (!clipboard) {
+    setSelectionStatus('Clipboard empty');
+    return;
+  }
+  const ref = selectedRef || hoverRef;
+  const dest = ref ? { x0: Math.max(0, Math.min(MAP_W - 1, ref.x)), y0: Math.max(0, Math.min(MAP_H - 1, ref.y)) }
+    : selection ? normalizeRect(selection)
+    : { x0: 0, y0: 0 };
+  pushHistory();
+  for (let dy = 0; dy < clipboard.h; dy++) {
+    for (let dx = 0; dx < clipboard.w; dx++) {
+      const tx = dest.x0 + dx, ty = dest.y0 + dy;
+      if (tx >= MAP_W || ty >= MAP_H) continue;
+      floors[ty][tx]  = clipboard.floors[dy][dx];
+      walls[ty][tx]   = clipboard.walls[dy][dx];
+      markers[ty][tx] = clipboard.markers[dy][dx];
+    }
+  }
+  if (clipboard.fenceH) {
+    for (let dy = 0; dy <= clipboard.h; dy++) {
+      for (let dx = 0; dx < clipboard.w; dx++) {
+        const tx = dest.x0 + dx, ty = dest.y0 + dy;
+        if (tx >= MAP_W || ty > MAP_H) continue;
+        fenceH[ty][tx] = clipboard.fenceH[dy][dx];
+      }
+    }
+  }
+  if (clipboard.fenceV) {
+    for (let dy = 0; dy < clipboard.h; dy++) {
+      for (let dx = 0; dx <= clipboard.w; dx++) {
+        const tx = dest.x0 + dx, ty = dest.y0 + dy;
+        if (tx > MAP_W || ty >= MAP_H) continue;
+        fenceV[ty][tx] = clipboard.fenceV[dy][dx];
+      }
+    }
+  }
+  selection = {
+    x0: dest.x0,
+    y0: dest.y0,
+    x1: Math.min(MAP_W - 1, dest.x0 + clipboard.w - 1),
+    y1: Math.min(MAP_H - 1, dest.y0 + clipboard.h - 1),
+  };
+  selectedRef = { view: activeView, x: dest.x0, y: dest.y0, target: 'floor' };
+  sanitizeDoorMarkers();
+  renderAll();
+  updateStatusSel();
+  setSelectionStatus(`Pasted ${clipboard.w}x${clipboard.h} at (${dest.x0},${dest.y0})`);
+}
+
+function clearSelection() {
+  if (!selection && selectedRef) {
+    mutateRef(selectedRef, 'delete');
+    return;
+  }
+  if (!selection) {
+    setSelectionStatus('Clear needs a selected tile or Shift-drag selection');
+    return;
+  }
+  const { x0, y0, x1, y1 } = normalizeRect(selection);
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      if (activeLayer === 'floor')  floors[y][x]  = 'grass';
+      if (activeLayer === 'wall') {
+        walls[y][x] = '';
+        clearFenceEdgesTouchingCell(x, y);
+      }
+      if (activeLayer === 'marker') markers[y][x] = '';
+    }
+  }
+  renderAll();
+}
+
+/* =========================================================
+   ZOOM
+   ========================================================= */
+function setZoom(value, keepCenter = true) {
+  const wrap = document.getElementById('canvas-wrap');
+  const oldCell = CELL;
+  const centerX = keepCenter ? (wrap.scrollLeft + wrap.clientWidth * 0.5) / Math.max(1, oldCell) : 0;
+  const centerY = keepCenter ? (wrap.scrollTop + wrap.clientHeight * 0.5) / Math.max(1, oldCell) : 0;
+  CELL = Math.max(6, Math.min(40, Math.round(value)));
+  document.getElementById('zoom-slider').value = CELL;
+  document.getElementById('zoom-val').textContent = CELL;
+  renderAll();
+  if (keepCenter && activeView === 'plan') {
+    wrap.scrollLeft = Math.max(0, centerX * CELL - wrap.clientWidth * 0.5);
+    wrap.scrollTop = Math.max(0, centerY * CELL - wrap.clientHeight * 0.5);
+  }
+}
+
+function fitZoom() {
+  const wrap = document.getElementById('canvas-wrap');
+  const availableW = Math.max(1, wrap.clientWidth - 24);
+  const availableH = Math.max(1, wrap.clientHeight - 24);
+  setZoom(Math.floor(Math.min(availableW / MAP_W, availableH / MAP_H)), false);
+  wrap.scrollLeft = 0;
+  wrap.scrollTop = 0;
+}
+
+document.getElementById('zoom-slider').addEventListener('input', function() {
+  setZoom(parseInt(this.value), true);
+});
+document.getElementById('btn-zoom-out').addEventListener('click', () => setZoom(CELL - 2, true));
+document.getElementById('btn-zoom-in').addEventListener('click', () => setZoom(CELL + 2, true));
+document.getElementById('btn-zoom-fit').addEventListener('click', fitZoom);
+document.getElementById('btn-zoom-actual').addEventListener('click', () => setZoom(16, true));
+
+/* =========================================================
+   RESIZE MAP
+   ========================================================= */
+document.getElementById('btn-resize').addEventListener('click', () => {
+  const newW = parseInt(document.getElementById('map-width-input').value);
+  const newH = parseInt(document.getElementById('map-height-input').value);
+  if (isNaN(newW) || isNaN(newH) || newW < 8 || newW > 256 || newH < 8 || newH > 256) {
+    alert('Map width and height must be 8–256.');
+    return;
+  }
+  if (newW === MAP_W && newH === MAP_H) return;
+
+  const shrinking = newW < MAP_W || newH < MAP_H;
+  const action = shrinking
+    ? `Resize map from ${mapLabel()} to ${newW}x${newH}? Content outside the new bounds will be LOST.`
+    : `Resize map from ${mapLabel()} to ${newW}x${newH}? Existing content is preserved in the top-left. New cells default to Grass/no wall.`;
+
+  showModal('Resize Map', action, () => {
+    pushHistory();
+    const preserve = { width: MAP_W, height: MAP_H, floors, walls, markers, fenceH, fenceV };
+    const state = initArrays(newW, newH, preserve);
+    MAP_W = newW;
+    MAP_H = newH;
+    syncMapSizeCompat();
+    floors  = state.floors;
+    walls   = state.walls;
+    markers = state.markers;
+    fenceH  = state.fenceH;
+    fenceV  = state.fenceV;
+    renderAll();
+  });
+});
+
+/* =========================================================
+   PNG IMPORT
+   ========================================================= */
+// Reference palette for import sampling — must stay in sync with PALETTE colours above.
+const IMPORT_FLOOR_MAP = [
+  { id: 'grass',      rgb: [90, 154, 90]   },
+  { id: 'dirt',       rgb: [160, 120, 64]  },
+  { id: 'water',      rgb: [72, 120, 176]  },
+  { id: 'concrete',   rgb: [144, 144, 144] },
+  { id: 'floor_psky', rgb: [141, 207, 239] }, // #8dcfef — sky-blue p-sky horizon ring
+  { id: 'grass2',          rgb: [108, 166, 95]  },
+  { id: 'dirt2',           rgb: [180, 138, 85]  },
+  { id: 'concrete_garage', rgb: [168, 164, 155] },
+  { id: 'carpet_building', rgb: [142, 115, 99]  },
+  { id: 'tile_round',      rgb: [185, 181, 170] },
+  { id: 'tiles',           rgb: [192, 188, 178] },
+];
+const IMPORT_WALL_MAP = [
+  { id: 'wall_border',       rgb: [192, 192, 160] },
+  { id: 'wall_border_alpha', rgb: [42,  106,  42]  }, // #2a6a2a — dark green alpha border wall
+  { id: 'wall_building',     rgb: [143, 143, 134] },
+  { id: 'wall_camo',         rgb: [89,  104,  70]  },
+  { id: 'wall_cover',        rgb: [122, 138, 154]  },
+  { id: 'wall_concrete',     rgb: [184, 182, 173] },
+  { id: 'wall_wood',         rgb: [139, 106, 69]  },
+  { id: 'wall_fence',        rgb: [111, 123, 115] },
+  { id: 'wall_armapbr',      rgb: [112, 118, 106] },
+  { id: 'wall_garage_outside', rgb: [111, 107, 99] },
+  { id: 'wall_garage_inside',  rgb: [70,  70,  70] },
+  { id: 'wall_barn_mixed',     rgb: [139, 128, 111] },
+  { id: 'wall_house_inside',   rgb: [184, 173, 155] },
+  { id: 'wall_house_wallpaper', rgb: [192, 178, 154] },
+  { id: 'wall_house_photo',    rgb: [157, 146, 127] },
+  { id: 'wall_mil_ext',        rgb: [164, 160, 152] },
+  { id: 'wall_mil_panel',      rgb: [183, 179, 168] },
+  { id: 'wall_mil_inside',     rgb: [120, 128, 100] },
+  { id: 'wall_mil_wall2_inside', rgb: [137, 136, 126] },
+  { id: 'wall_mil_wall2_outside', rgb: [164, 154, 132] },
+  { id: 'wall_mil_window_inside', rgb: [149, 141, 120] },
+];
+const IMPORT_MARKER_MAP = [
+  { id: 'door',          rgb: [200, 168, 48]  },
+  { id: 'spawn_player',  rgb: [255, 0, 255]   }, // #FF00FF magenta
+  { id: 'spawn_ru',      rgb: [204, 34, 34]   },
+  { id: 'spawn_blu',     rgb: [34, 68, 204]   },
+  { id: 'spawn_zombie',  rgb: [111, 143, 87]  },
+  { id: 'spawn_goat',    rgb: [200, 160, 0]   },
+  { id: 'pickup',        rgb: [240, 240, 240]  },
+  { id: 'ammo_9mm',      rgb: [58, 107, 214]  },
+  { id: 'ammo_762',      rgb: [196, 56, 56]   },
+  { id: 'ammo_556',      rgb: [58, 168, 58]   },
+  { id: 'gun_ak',        rgb: [160, 64, 32]   },
+  { id: 'gun_m4',        rgb: [64, 64, 96]    },
+  { id: 'health',        rgb: [34, 192, 96]   },
+  { id: 'armor',         rgb: [138, 154, 58]  },
+];
+
+function nearestFloor(r, g, b) {
+  let best = 'grass', bestDist = Infinity;
+  for (const t of IMPORT_FLOOR_MAP) {
+    const d = Math.abs(r-t.rgb[0]) + Math.abs(g-t.rgb[1]) + Math.abs(b-t.rgb[2]);
+    if (d < bestDist) { bestDist = d; best = t.id; }
+  }
+  return best;
+}
+function nearestWall(r, g, b) {
+  let best = '', bestDist = 60; // threshold – only match if close enough
+  for (const t of IMPORT_WALL_MAP) {
+    const d = Math.abs(r-t.rgb[0]) + Math.abs(g-t.rgb[1]) + Math.abs(b-t.rgb[2]);
+    if (d < bestDist) { bestDist = d; best = t.id; }
+  }
+  return best;
+}
+function nearestMarker(r, g, b, a) {
+  if (a < 128) return '';
+  let best = '', bestDist = 50;
+  for (const t of IMPORT_MARKER_MAP) {
+    const d = Math.abs(r-t.rgb[0]) + Math.abs(g-t.rgb[1]) + Math.abs(b-t.rgb[2]);
+    if (d < bestDist) { bestDist = d; best = t.id; }
+  }
+  return best;
+}
+
+function convertFenceWallCellsToEdges(wallLayer, width, height, targetFenceH, targetFenceV) {
+  if (Array.isArray(height)) {
+    targetFenceV = targetFenceH;
+    targetFenceH = height;
+    height = width;
+  }
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (!wallLayer[y] || wallLayer[y][x] !== 'wall_fence') continue;
+
+      const left = x > 0 && wallLayer[y][x - 1] === 'wall_fence';
+      const right = x < width - 1 && wallLayer[y][x + 1] === 'wall_fence';
+      const up = y > 0 && wallLayer[y - 1][x] === 'wall_fence';
+      const down = y < height - 1 && wallLayer[y + 1][x] === 'wall_fence';
+      const horizontal = left || right;
+      const vertical = up || down;
+
+      if (horizontal && targetFenceH[y]) targetFenceH[y][x] = 'wall_fence';
+      if (vertical && targetFenceV[y]) targetFenceV[y][x] = 'wall_fence';
+      if (!horizontal && !vertical && targetFenceH[y]) targetFenceH[y][x] = 'wall_fence';
+      wallLayer[y][x] = '';
+    }
+  }
+}
+
+async function loadPngFromHandle(handle) {
+  const file = await handle.getFile();
+  await parsePng(file, handle);
+}
+
+async function parsePng(file, handle) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    // The planning PNG has a legend panel on the right; grid starts at x=25 approx, y=25
+    // From inspection: grid area is ~755x755 px for 64x64 cells → each cell ~11.8px
+    // We'll try to detect grid by measuring image vs map size
+    // Heuristic: left edge of grid ≈ 25px, top edge ≈ 25px, grid width ≈ img.width * 0.56
+    const offC = document.createElement('canvas');
+    const offCtx = offC.getContext('2d');
+    offC.width = img.width; offC.height = img.height;
+    offCtx.drawImage(img, 0, 0);
+
+    // Try to figure out the grid area
+    // Grid left/top borders from the reference PNG ≈ 25px border
+    // Grid width covers approx 56% of the total image width (rest is legend)
+    const gridLeft = 25;
+    const gridTop  = 25;
+    const gridW = Math.round(img.width * 0.554) - gridLeft;  // ~755 in the reference
+    const gridH = img.height - 2 * gridTop;
+    const detectedSize = Math.round(gridW / Math.round(gridW / 64));
+    const sampleCellW = gridW / detectedSize;
+    const sampleCellH = gridH / detectedSize;
+
+    const newFloors  = [];
+    const newWalls   = [];
+    const newMarkers = [];
+
+    for (let cy = 0; cy < detectedSize; cy++) {
+      newFloors.push([]); newWalls.push([]); newMarkers.push([]);
+      for (let cx = 0; cx < detectedSize; cx++) {
+        // Sample centre of cell
+        const px = Math.round(gridLeft + (cx + 0.5) * sampleCellW);
+        const py = Math.round(gridTop  + (cy + 0.5) * sampleCellH);
+        const px2 = Math.min(px, img.width-1);
+        const py2 = Math.min(py, img.height-1);
+        const d = offCtx.getImageData(px2, py2, 1, 1).data;
+        const r = d[0], g = d[1], b = d[2], a = d[3];
+
+        newFloors[cy].push(nearestFloor(r, g, b));
+        newWalls[cy].push(nearestWall(r, g, b));
+
+        // Also sample 4 sub-points for markers (dots are small)
+        let marker = nearestMarker(r, g, b, a);
+        if (!marker) {
+          // try sampling multiple sub-pixels
+          const offsets = [[-2,-2],[2,-2],[-2,2],[2,2],[0,0]];
+          for (const [ox, oy] of offsets) {
+            const sx = Math.min(Math.max(px2+ox,0), img.width-1);
+            const sy = Math.min(Math.max(py2+oy,0), img.height-1);
+            const sd = offCtx.getImageData(sx, sy, 1, 1).data;
+            marker = nearestMarker(sd[0], sd[1], sd[2], sd[3]);
+            if (marker) break;
+          }
+        }
+        newMarkers[cy].push(marker);
+      }
+    }
+
+    MAP_W = detectedSize;
+    MAP_H = detectedSize;
+    syncMapSizeCompat();
+    document.getElementById('map-width-input').value = MAP_W;
+    document.getElementById('map-height-input').value = MAP_H;
+    const newFenceH = makeEmptyFenceH(MAP_W, MAP_H);
+    const newFenceV = makeEmptyFenceV(MAP_W, MAP_H);
+    convertFenceWallCellsToEdges(newWalls, MAP_W, MAP_H, newFenceH, newFenceV);
+    floors  = newFloors;
+    walls   = newWalls;
+    markers = newMarkers;
+    fenceH  = newFenceH;
+    fenceV  = newFenceV;
+    sanitizeDisallowedBuildingWalls();
+    sanitizeNoRepeatWallPanels();
+    sanitizeDoorMarkers();
+
+    if (handle) pngHandle = handle;
+    pushHistory();
+    renderAll();
+    URL.revokeObjectURL(url);
+    alert(`Loaded ${mapLabel()} map from PNG. Cell sampling is approximate — use Undo if results look wrong and paint corrections manually.`);
+  };
+  img.onerror = () => alert('Failed to load image.');
+  img.src = url;
+}
+
+document.getElementById('btn-load-png').addEventListener('click', async () => {
+  if (window.showOpenFilePicker) {
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: 'PNG Image', accept: { 'image/png': ['.png'] } }],
+        multiple: false,
+      });
+      await loadPngFromHandle(handle);
+    } catch(e) { if (e.name !== 'AbortError') alert('Error: ' + e.message); }
+  } else {
+    // Fallback: file input
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = '.png';
+    input.onchange = async () => {
+      if (input.files[0]) await parsePng(input.files[0], null);
+    };
+    input.click();
+  }
+});
+
+/* =========================================================
+   JSON IMPORT
+   ========================================================= */
+document.getElementById('btn-load-json').addEventListener('click', async () => {
+  const loadFn = async (file, handle) => {
+    const text = await file.text();
+    try {
+      const data = JSON.parse(text);
+      const width = clampMapDimension(data.mapWidth || data.width || data.mapSize || 64);
+      const height = clampMapDimension(data.mapHeight || data.height || data.mapSize || 64);
+      const nf = [], nw = [], nm = [];
+      for (let y = 0; y < height; y++) {
+        nf.push([]); nw.push([]); nm.push([]);
+        for (let x = 0; x < width; x++) {
+          nf[y].push((data.floors && data.floors[y] && data.floors[y][x]) || 'grass');
+          nw[y].push((data.walls  && data.walls[y]  && data.walls[y][x])  || '');
+          nm[y].push((data.markers&& data.markers[y]&& data.markers[y][x])|| '');
+        }
+      }
+      const nfh = makeEmptyFenceH(width, height);
+      const nfv = makeEmptyFenceV(width, height);
+      if (data.fenceH) {
+        for (let y = 0; y <= height; y++) {
+          for (let x = 0; x < width; x++) {
+            nfh[y][x] = (data.fenceH[y] && data.fenceH[y][x]) || '';
+          }
+        }
+      }
+      if (data.fenceV) {
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x <= width; x++) {
+            nfv[y][x] = (data.fenceV[y] && data.fenceV[y][x]) || '';
+          }
+        }
+      }
+      convertFenceWallCellsToEdges(nw, width, height, nfh, nfv);
+      MAP_W = width;
+      MAP_H = height;
+      syncMapSizeCompat();
+      document.getElementById('map-width-input').value = MAP_W;
+      document.getElementById('map-height-input').value = MAP_H;
+      floors  = nf; walls = nw; markers = nm; fenceH = nfh; fenceV = nfv;
+      sanitizeDisallowedBuildingWalls();
+      sanitizeNoRepeatWallPanels();
+      sanitizeDoorMarkers();
+      if (handle) jsonHandle = handle;
+      pushHistory();
+      renderAll();
+    } catch(e) { alert('JSON parse error: ' + e.message); }
+  };
+
+  if (window.showOpenFilePicker) {
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }],
+        multiple: false,
+      });
+      await loadFn(await handle.getFile(), handle);
+    } catch(e) { if (e.name !== 'AbortError') alert('Error: ' + e.message); }
+  } else {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = '.json';
+    input.onchange = async () => { if (input.files[0]) await loadFn(input.files[0], null); };
+    input.click();
+  }
+});
+
+/* =========================================================
+   SAVE  (PNG + JSON)
+   ========================================================= */
+async function writeBlobToHandle(handle, blob) {
+  const writable = await handle.createWritable();
+  await writable.write(blob);
+  await writable.close();
+}
+
+async function pickSaveHandle(suggestedName, types) {
+  if (!window.showSaveFilePicker) return null;
+  try {
+    return await window.showSaveFilePicker({ suggestedName, types });
+  } catch(e) {
+    if (e.name !== 'AbortError') alert('Error picking save location: ' + e.message);
+    return null;
+  }
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function buildOutputCanvas() {
+  // Render a full planning-style document: title + grid + legend
+  // Dimensions mirror the original ~1408x824 style
+  const LEGEND_W = 340;
+  const BORDER   = 25;
+  const gridWpx  = MAP_W * CELL;
+  const gridHpx  = MAP_H * CELL;
+  const totalW   = gridWpx + BORDER * 2 + LEGEND_W;
+  const totalH   = gridHpx + BORDER * 2 + 28; // +28 for title row
+
+  const oc = document.createElement('canvas');
+  oc.width  = totalW;
+  oc.height = totalH;
+  const oc2 = oc.getContext('2d');
+
+  // Background
+  oc2.fillStyle = '#1e1e1e';
+  oc2.fillRect(0, 0, totalW, totalH);
+
+  // Title
+  oc2.fillStyle = '#e0e0e0';
+  oc2.font = 'bold 15px "Segoe UI", Arial, sans-serif';
+  oc2.fillText(`DOOMTEST island tile plan - ${mapLabel()}, 1 square = 1 raycaster map cell`, 8, 18);
+
+  // ── Draw grid ──
+  const tempC = document.createElement('canvas');
+  tempC.width = MAP_W * CELL; tempC.height = MAP_H * CELL;
+  const tempCtx = tempC.getContext('2d');
+
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      const px = x * CELL, py = y * CELL;
+      // Floor
+      const fid = (floors[y] && floors[y][x]) || 'grass';
+      const ft = TILE_BY_ID[fid] || TILE_BY_ID['grass'];
+      tempCtx.fillStyle = ft.color;
+      tempCtx.fillRect(px, py, CELL, CELL);
+      // Wall
+      const wid = (walls[y] && walls[y][x]) || '';
+      if (wid && wid !== 'wall_none') {
+        const wt = TILE_BY_ID[wid];
+        if (wt) {
+          tempCtx.fillStyle = wt.color + 'cc';
+          tempCtx.fillRect(px, py, CELL, CELL);
+        }
+      }
+      // Marker
+      const mid = (markers[y] && markers[y][x]) || '';
+      if (mid) {
+        const mt = TILE_BY_ID[mid];
+        if (mt) {
+          const mcx = px + CELL/2, mcy = py + CELL/2;
+          if (mid === 'spawn_player') {
+            const r = Math.max(3, Math.floor(CELL * 0.42));
+            tempCtx.fillStyle = '#FF00FF';
+            tempCtx.beginPath();
+            tempCtx.arc(mcx, mcy, r, 0, Math.PI*2);
+            tempCtx.fill();
+            const fontSize = Math.max(6, Math.floor(CELL * 0.45));
+            tempCtx.fillStyle = '#ffffff';
+            tempCtx.font = `bold ${fontSize}px sans-serif`;
+            tempCtx.textAlign = 'center';
+            tempCtx.textBaseline = 'middle';
+            tempCtx.fillText('P', mcx, mcy);
+            tempCtx.textAlign = 'left';
+            tempCtx.textBaseline = 'alphabetic';
+          } else {
+            const r = Math.max(2, Math.floor(CELL * 0.28));
+            tempCtx.fillStyle = mt.dot || mt.color;
+            tempCtx.beginPath();
+            tempCtx.arc(mcx, mcy, r, 0, Math.PI*2);
+            tempCtx.fill();
+          }
+        }
+      }
+      // Grid line
+      tempCtx.strokeStyle = 'rgba(0,0,0,0.3)';
+      tempCtx.lineWidth = 0.5;
+      tempCtx.strokeRect(px+0.5, py+0.5, CELL-1, CELL-1);
+    }
+  }
+  drawFenceEdges(tempCtx);
+
+  // Copy grid to output
+  oc2.drawImage(tempC, BORDER, 28);
+
+  // ── Legend ──
+  const lx = gridWpx + BORDER * 2;
+  const ly = 28 + BORDER;
+
+  oc2.fillStyle = '#e0e0e0';
+  oc2.font = 'bold 16px "Segoe UI", Arial, sans-serif';
+  oc2.fillText('Legend', lx, ly);
+
+  const legendItems = [
+    ...PALETTE.floors,
+    ...PALETTE.walls.filter(t => !t.noWall),
+    ...PALETTE.doors,
+    ...PALETTE.spawns,
+    ...PALETTE.things,
+  ];
+
+  let row = 0;
+  for (const item of legendItems) {
+    const iy = ly + 20 + row * 26;
+    // Swatch
+    oc2.fillStyle = item.color;
+    oc2.fillRect(lx, iy, 18, 18);
+    if (item.dot) {
+      oc2.fillStyle = item.dot;
+      oc2.beginPath();
+      oc2.arc(lx+9, iy+9, 5, 0, Math.PI*2);
+      oc2.fill();
+    }
+    oc2.strokeStyle = 'rgba(255,255,255,0.2)';
+    oc2.lineWidth = 0.5;
+    oc2.strokeRect(lx+0.5, iy+0.5, 17, 17);
+    // Label
+    oc2.fillStyle = '#e0e0e0';
+    oc2.font = '13px "Segoe UI", Arial, sans-serif';
+    oc2.fillText(item.label, lx + 26, iy + 13);
+    row++;
+  }
+
+  // Notes
+  const notesY = ly + 20 + row * 26 + 16;
+  oc2.fillStyle = '#aaa';
+  oc2.font = '12px "Segoe UI", Arial, sans-serif';
+  const notes = [
+    'Generated buildings use grouped garage, house, military, and yard texture families.',
+    'P-Sky (5, #8dcfef): outer 2 ring cells — samples sky texture directly.',
+    'Border wall alpha (11, #2a6a2a): borderwall_no_sky_alpha.edds, BLEND on.',
+    'Wire fence (14): thin edge barrier exported as fenceH/fenceV, not a solid cell.',
+    'Open water edges show sky instead of solid border walls.',
+  ];
+  for (let i = 0; i < notes.length; i++) {
+    oc2.fillStyle = i === 0 ? '#ffcc44' : i === 2 ? '#5a9aff' : '#aaa';
+    oc2.fillText(notes[i], lx, notesY + i * 16);
+  }
+
+  return oc;
+}
+
+function buildJsonBlob() {
+  ensureFenceArrays();
+  sanitizeDisallowedBuildingWalls();
+  sanitizeNoRepeatWallPanels();
+  sanitizeDoorMarkers();
+  // Spawn-safety check: if a spawn_player marker exists use its cell; otherwise fall back to (10,37).
+  let SPAWN_X = 10, SPAWN_Y = 37;
+  let spawnSource = 'default (10,37)';
+  outer:
+  for (let sy = 0; sy < MAP_H; sy++) {
+    for (let sx = 0; sx < MAP_W; sx++) {
+      if ((markers[sy] && markers[sy][sx]) === 'spawn_player') {
+        SPAWN_X = sx; SPAWN_Y = sy;
+        spawnSource = `spawn_player marker (${sx},${sy})`;
+        break outer;
+      }
+    }
+  }
+  SPAWN_X = Math.max(0, Math.min(MAP_W - 1, SPAWN_X));
+  SPAWN_Y = Math.max(0, Math.min(MAP_H - 1, SPAWN_Y));
+
+  const spawnFloor  = (floors[SPAWN_Y]  && floors[SPAWN_Y][SPAWN_X])  || '';
+  const spawnWall   = (walls[SPAWN_Y]   && walls[SPAWN_Y][SPAWN_X])   || '';
+  const walkableTiles = ['grass', 'dirt', 'concrete', 'grass2', 'dirt2', 'concrete_garage', 'carpet_building', 'tile_round', 'tiles'];
+  const spawnBlocked = (!walkableTiles.includes(spawnFloor)) || (spawnWall !== '' && spawnWall !== 'wall_none');
+
+  // Count walkable grass cells to catch accidentally empty maps
+  let walkableCount = 0;
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      const f = (floors[y] && floors[y][x]) || '';
+      const w = (walls[y]  && walls[y][x])  || '';
+      if (walkableTiles.includes(f) && (!w || w === 'wall_none')) walkableCount++;
+    }
+  }
+
+  if (spawnBlocked || walkableCount < 10) {
+    const reasons = [];
+    if (spawnBlocked) reasons.push(`spawn cell checked via ${spawnSource} is '${spawnFloor}' with wall='${spawnWall}' — player will be stuck`);
+    if (walkableCount < 10) reasons.push(`only ${walkableCount} walkable cells — map may be empty`);
+    alert('Map has spawn/walkability issues — runtime will likely fail:\n• ' + reasons.join('\n• ')
+      + '\n\nTip: click Generate to create a fresh island, which enforces a 3x3 safe zone and places a spawn_player marker.');
+  }
+
+  // Build a hand-formatted JSON string where each 2D-array inner row is on a single line.
+  // This is required by ParseJsonRow in DOOM_LauncherMenu.c, which expects both '[' and ']'
+  // on the same line to detect a valid row. JSON.stringify(data, null, 2) splits each element
+  // onto its own line and breaks the loader entirely.
+  function buildLayer(arr) {
+    const rows = arr.map(row => {
+      const cells = row.map(v => JSON.stringify(v)).join(',');
+      return '    [' + cells + ']';
+    });
+    return '[\n' + rows.join(',\n') + '\n  ]';
+  }
+
+  const jsonStr = '{\n'
+    + '  "version": 2,\n'
+    + '  "mapSize": ' + (MAP_W === MAP_H ? MAP_W : Math.max(MAP_W, MAP_H)) + ',\n'
+    + '  "mapWidth": ' + MAP_W + ',\n'
+    + '  "mapHeight": ' + MAP_H + ',\n'
+    + '  "floors": '  + buildLayer(floors)  + ',\n'
+    + '  "walls": '   + buildLayer(walls)   + ',\n'
+    + '  "fenceH": '  + buildLayer(fenceH)  + ',\n'
+    + '  "fenceV": '  + buildLayer(fenceV)  + ',\n'
+    + '  "markers": ' + buildLayer(markers) + '\n'
+    + '}';
+
+  // Validate before returning — ParseJsonRow depends on this being valid JSON.
+  try {
+    JSON.parse(jsonStr);
+  } catch (e) {
+    throw new Error('buildJsonBlob produced invalid JSON: ' + e.message);
+  }
+
+  return new Blob([jsonStr], { type: 'application/json' });
+}
+
+document.getElementById('btn-save').addEventListener('click', async () => {
+  // Build PNG blob
+  const oc = buildOutputCanvas();
+  const pngBlob = await new Promise(res => oc.toBlob(res, 'image/png'));
+
+  // Build JSON blob
+  const jsonBlob = buildJsonBlob();
+
+  const hasFSAPI = !!window.showSaveFilePicker;
+
+  if (hasFSAPI) {
+    // PNG
+    if (!pngHandle) {
+      pngHandle = await pickSaveHandle('doom_island_tile_plan.png', [
+        { description: 'PNG Image', accept: { 'image/png': ['.png'] } }
+      ]);
+    }
+    if (pngHandle) {
+      try { await writeBlobToHandle(pngHandle, pngBlob); }
+      catch(e) { alert('PNG save failed: ' + e.message); pngHandle = null; return; }
+    }
+
+    // JSON — derive from PNG handle name if possible
+    if (!jsonHandle) {
+      const suggestedJson = pngHandle
+        ? pngHandle.name.replace(/\.png$/i, '.json')
+        : 'doom_island_tile_plan.json';
+      jsonHandle = await pickSaveHandle(suggestedJson, [
+        { description: 'JSON', accept: { 'application/json': ['.json'] } }
+      ]);
+    }
+    if (jsonHandle) {
+      try { await writeBlobToHandle(jsonHandle, jsonBlob); }
+      catch(e) { alert('JSON save failed: ' + e.message); jsonHandle = null; }
+    }
+
+    if (pngHandle && jsonHandle) {
+      setSelectionStatus('Saved OK');
+    }
+  } else {
+    // Fallback downloads
+    downloadBlob(pngBlob, 'doom_island_tile_plan.png');
+    downloadBlob(jsonBlob, 'doom_island_tile_plan.json');
+    setSelectionStatus('Downloaded (no FS API)');
+  }
+});
+
+/* =========================================================
+   STATUS BAR HELPERS
+   ========================================================= */
+function updateStatusCell(x, y) {
+  const fid = (floors[y]  && floors[y][x])  || 'grass';
+  const wid = (walls[y]   && walls[y][x])   || '';
+  const mid = (markers[y] && markers[y][x]) || '';
+  const fence =
+    (fenceH[y] && fenceH[y][x]) ||
+    (fenceH[y + 1] && fenceH[y + 1][x]) ||
+    (fenceV[y] && fenceV[y][x]) ||
+    (fenceV[y] && fenceV[y][x + 1]) || '';
+  document.getElementById('status-cell').textContent =
+    `Cell: (${x},${y})  Floor:${fid}  Wall:${wid||'—'}  Fence:${fence ? 'edge' : '—'}  Marker:${mid||'—'}`;
+}
+function setSelectionStatus(text) {
+  document.getElementById('status-sel').textContent = text;
+  const workspaceSelection = document.getElementById('workspace-selection');
+  if (workspaceSelection) workspaceSelection.textContent = text;
+}
+function statusLayer() {
+  document.getElementById('status-layer').textContent = `Layer: ${activeLayer} | Tile: ${activeTileId}`;
+  document.getElementById('status-tool').textContent = 'Tool: Paint';
+  updateBrushDisplay();
+}
+function updateStatusSel() {
+  if (!selection) {
+    setSelectionStatus('Selection: none');
+    return;
+  }
+  const { x0, y0, x1, y1 } = normalizeRect(selection);
+  setSelectionStatus(`Selection: (${x0},${y0})-(${x1},${y1})  ${x1-x0+1}x${y1-y0+1}`);
+}
+function updateStatusHistory() {
+  document.getElementById('status-history').textContent =
+    `History: ${historyIdx}/${history.length-1}`;
+}
+
+/* =========================================================
+   LAYER TOGGLE
+   ========================================================= */
+document.getElementById('layer-toggle').querySelectorAll('.layer-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeLayer = btn.dataset.layer;
+    document.querySelectorAll('.layer-btn').forEach(b => b.classList.toggle('active', b.dataset.layer === activeLayer));
+    statusLayer();
+  });
+});
+
+/* =========================================================
+   MODAL
+   ========================================================= */
+function showModal(title, body, onOk) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').textContent = body;
+  document.getElementById('modal-bg').classList.add('visible');
+  const okBtn = document.getElementById('modal-ok');
+  const cancelBtn = document.getElementById('modal-cancel');
+  const cleanup = () => {
+    document.getElementById('modal-bg').classList.remove('visible');
+    okBtn.removeEventListener('click', onOkClick);
+    cancelBtn.removeEventListener('click', cleanup);
+  };
+  const onOkClick = () => { cleanup(); onOk(); };
+  okBtn.addEventListener('click', onOkClick);
+  cancelBtn.addEventListener('click', cleanup);
+}
+
+/* =========================================================
+   BRUSH SIZE BUTTONS (toolbar [ / ] buttons)
+   ========================================================= */
+document.getElementById('btn-brush-dec').addEventListener('click', () => setBrushSize(brushSize - 1));
+document.getElementById('btn-brush-inc').addEventListener('click', () => setBrushSize(brushSize + 1));
+document.getElementById('btn-copy').addEventListener('click', copySelection);
+document.getElementById('btn-paste').addEventListener('click', pasteClipboard);
+document.getElementById('btn-clear').addEventListener('click', () => {
+  if (selectedRef) mutateRef(selectedRef, 'delete');
+  else if (selection) { pushHistory(); clearSelection(); }
+  else setSelectionStatus('Clear needs a selected tile or Shift-drag selection');
+});
+document.getElementById('btn-view-plan').addEventListener('click', () => setView('plan'));
+document.getElementById('btn-view-preview').addEventListener('click', () => setView('preview'));
+window.addEventListener('resize', () => {
+  if (activeView === 'preview') renderPreview3D();
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function init() {
+  syncMapSizeCompat();
+  const state = initArrays(MAP_W, MAP_H, null);
+  floors  = state.floors;
+  walls   = state.walls;
+  markers = state.markers;
+  fenceH  = state.fenceH;
+  fenceV  = state.fenceV;
+  buildSidebar();
+  statusLayer();
+  updateBrushDisplay();
+  setView(activeView);
+  pushHistory();
+  renderAll();
+  updateStatusHistory();
+}
+
+init();
+
+/* =========================================================
+   PROCEDURAL MAP GENERATOR
+   ========================================================= */
+
+// ── PRNG: xmur3 string hash → mulberry32 ──────────────────
+function xmur3(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return function() {
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    h ^= h >>> 16;
+    return h >>> 0;
+  };
+}
+
+function mulberry32(seed) {
+  let s = seed >>> 0;
+  return function() {
+    s |= 0;
+    s = s + 0x6D2B79F5 | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = t + Math.imul(t ^ (t >>> 7), 61 | t) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function makeRng(seedStr) {
+  const hasher = xmur3(seedStr);
+  const seed32 = hasher();
+  return mulberry32(seed32);
+}
+
+function runGenerateForestCoast(seedStr) {
+  const rng = makeRng(seedStr);
+  const W = MAP_W;
+  const H = MAP_H;
+  const S = Math.max(W, H);
+  const layoutScaleX = W / 64;
+  const layoutScaleY = H / 64;
+  const layoutScale = Math.min(layoutScaleX, layoutScaleY);
+  const areaScale = Math.max(0.35, Math.pow((W * H) / (64 * 64), 0.72));
+  let buildingBudget = Math.max(0, Math.min(240, Math.round((parseInt(document.getElementById('gen-buildings').value) || 0) * Math.max(0.75, Math.pow(areaScale, 0.55)))));
+  const forestPower = Math.max(0, Math.min(2, (parseInt(document.getElementById('gen-forest').value) || 0) / 55));
+  const numEnemies = Math.max(0, Math.min(240, Math.round((parseInt(document.getElementById('gen-enemies').value) || 0) * areaScale)));
+  const numPickups = Math.max(0, Math.min(240, Math.round((parseInt(document.getElementById('gen-pickups').value) || 0) * areaScale)));
+  const numGuns = Math.max(0, Math.min(120, Math.round((parseInt(document.getElementById('gen-guns').value) || 0) * areaScale)));
+  const numAmmo = Math.max(0, Math.min(320, Math.round((parseInt(document.getElementById('gen-ammo').value) || 0) * areaScale)));
+  const uiBldgMin = Math.max(4, Math.min(24, parseInt(document.getElementById('gen-bldg-min').value) || 4));
+  const uiBldgMax = Math.max(uiBldgMin, Math.min(32, parseInt(document.getElementById('gen-bldg-max').value) || 10));
+
+  pushHistory();
+  fenceH = makeEmptyFenceH(W, H);
+  fenceV = makeEmptyFenceV(W, H);
+
+  const protectedCells = new Uint8Array(W * H);
+
+  const inMap = (x, y) => x >= 0 && x < W && y >= 0 && y < H;
+  const idx = (x, y) => y * W + x;
+  const markProtected = (x, y) => { if (inMap(x, y)) protectedCells[idx(x, y)] = 1; };
+  const isProtected = (x, y) => inMap(x, y) && protectedCells[idx(x, y)] === 1;
+  const setFloor = (x, y, id) => { if (inMap(x, y)) floors[y][x] = id; };
+  const setWall = (x, y, id) => { if (inMap(x, y)) walls[y][x] = id; };
+  const markProtectedRect = (x0, y0, x1, y1) => {
+    for (let py = y0; py <= y1; py++) {
+      for (let px = x0; px <= x1; px++) markProtected(px, py);
+    }
+  };
+  const clearCell = (x, y, floorId = null) => {
+    if (!inMap(x, y)) return;
+    if (floorId) floors[y][x] = floorId;
+    walls[y][x] = '';
+    markers[y][x] = '';
+    markProtected(x, y);
+  };
+  const bx = v => Math.max(0, Math.min(W - 1, Math.round(v * (W - 1) / 63)));
+  const by = v => Math.max(0, Math.min(H - 1, Math.round(v * (H - 1) / 63)));
+  const len = (v, min = 1) => Math.max(min, Math.round(v * layoutScale));
+  const lenX = (v, min = 1) => Math.max(min, Math.round(v * layoutScaleX));
+  const lenY = (v, min = 1) => Math.max(min, Math.round(v * layoutScaleY));
+  const buildingLen = (v, min = 4) => Math.max(min, Math.round(v * Math.pow(layoutScale, 0.72)));
+  const road = v => Math.max(0, Math.round(v * Math.max(1, layoutScale)));
+  const pt = ([x, y]) => [bx(x), by(y)];
+  const rect = (x0, y0, x1, y1) => [bx(x0), by(y0), bx(x1), by(y1)];
+  const addScaledFieldPatch = (x0, y0, x1, y1) => {
+    const r = rect(x0, y0, x1, y1);
+    addFieldPatch(r[0], r[1], r[2], r[3]);
+  };
+  const placeScaledBuilding = (x0, y0, w, h, spec, doorSide) => {
+    if (buildingBudget <= 0) return;
+    if (buildingBudget > 2 && rng() < 0.18) return;
+    buildingBudget--;
+    let bw = Math.max(uiBldgMin, Math.min(uiBldgMax, Math.round(buildingLen(w, 4) * (0.78 + rng() * 0.48))));
+    let bh = Math.max(uiBldgMin, Math.min(uiBldgMax, Math.round(buildingLen(h, 4) * (0.78 + rng() * 0.48))));
+    const jitterX = Math.round((rng() - 0.5) * 6);
+    const jitterY = Math.round((rng() - 0.5) * 6);
+    let side = doorSide;
+    if (rng() < 0.42) {
+      const t = bw; bw = bh; bh = t;
+      if (side === 'north') side = 'west';
+      else if (side === 'south') side = 'east';
+      else if (side === 'east') side = 'south';
+      else if (side === 'west') side = 'north';
+    }
+    placeBuilding(bx(x0) + jitterX, by(y0) + jitterY, bw, bh, spec, side);
+  };
+  const addScaledTreeThicket = (cx, cy, rx, ry, density) => {
+    addTreeThicket(bx(cx), by(cy), lenX(rx, 2), lenY(ry, 2), Math.min(0.95, density * forestPower));
+  };
+  const addScaledTreeCluster = (cx, cy, radius, density) => {
+    addTreeCluster(bx(cx), by(cy), len(radius, 1), density);
+  };
+
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      floors[y][x] = rng() > 0.38 ? 'grass2' : 'grass';
+      walls[y][x] = '';
+      markers[y][x] = '';
+
+      const eastCoastWidth = lenX(6, 4);
+      const southCoastWidth = lenY(5, 4);
+      const eastCoast = x >= W - eastCoastWidth;
+      const southCoast = y >= H - southCoastWidth;
+      if (eastCoast || southCoast) {
+        floors[y][x] = 'water';
+      }
+      if (x === W - eastCoastWidth - 1 && y < H - southCoastWidth)
+        floors[y][x] = 'dirt';
+      if (y === H - southCoastWidth - 1 && x < W - eastCoastWidth)
+        floors[y][x] = 'dirt';
+    }
+  }
+
+  // Every non-coast map edge is a forest line. South/east remain open coastline.
+  const eastCoastWidth = lenX(6, 4);
+  const southCoastWidth = lenY(5, 4);
+  for (let x = 0; x < W - eastCoastWidth; x++) {
+    floors[0][x] = 'dirt2';
+    walls[0][x] = 'wall_border_alpha';
+    if (x > 1 && x < W - eastCoastWidth - 2 && rng() > 0.72 && H > 1) walls[1][x] = 'wall_border_alpha';
+  }
+  for (let y = 0; y < H - southCoastWidth; y++) {
+    floors[y][0] = 'dirt2';
+    walls[y][0] = 'wall_border_alpha';
+    if (y > 1 && y < H - southCoastWidth - 2 && rng() > 0.72 && W > 1) walls[y][1] = 'wall_border_alpha';
+  }
+
+  function carveRect(x0, y0, x1, y1, floorId) {
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) clearCell(x, y, floorId);
+    }
+  }
+
+  function carveSegment(x0, y0, x1, y1, width, floorId) {
+    if (x0 === x1) {
+      const yA = Math.min(y0, y1);
+      const yB = Math.max(y0, y1);
+      carveRect(x0 - width, yA, x0 + width, yB, floorId);
+      return;
+    }
+    if (y0 === y1) {
+      const xA = Math.min(x0, x1);
+      const xB = Math.max(x0, x1);
+      carveRect(xA, y0 - width, xB, y0 + width, floorId);
+      return;
+    }
+  }
+
+  function carvePath(points, width, floorId) {
+    for (let i = 0; i < points.length - 1; i++) {
+      carveSegment(points[i][0], points[i][1], points[i + 1][0], points[i + 1][1], width, floorId);
+    }
+  }
+
+  function addFieldPatch(x0, y0, x1, y1) {
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        if (!inMap(x, y) || floors[y][x] === 'water') continue;
+        floors[y][x] = (x + y) % 3 === 0 ? 'dirt' : 'grass';
+        walls[y][x] = '';
+        markProtected(x, y);
+      }
+    }
+    for (let x = x0; x <= x1; x++) {
+      if (inMap(x, y0) && rng() > 0.28) fenceH[y0][x] = 'wall_fence';
+      if (inMap(x, y1) && rng() > 0.28) fenceH[Math.min(H, y1 + 1)][x] = 'wall_fence';
+    }
+    for (let y = y0; y <= y1; y++) {
+      if (inMap(x0, y) && rng() > 0.28) fenceV[y][x0] = 'wall_fence';
+      if (inMap(x1, y) && rng() > 0.28) fenceV[y][Math.min(W, x1 + 1)] = 'wall_fence';
+    }
+    const gapX = x0 + Math.floor((x1 - x0) * 0.5);
+    const gapY = y0 + Math.floor((y1 - y0) * 0.5);
+    if (inMap(gapX, y0)) walls[y0][gapX] = '';
+    if (inMap(gapX, y1)) walls[y1][gapX] = '';
+    if (inMap(x0, gapY)) walls[gapY][x0] = '';
+    if (inMap(x1, gapY)) walls[gapY][x1] = '';
+    if (fenceH[y0]) fenceH[y0][gapX] = '';
+    if (fenceH[Math.min(H, y1 + 1)]) fenceH[Math.min(H, y1 + 1)][gapX] = '';
+    if (fenceV[gapY]) fenceV[gapY][x0] = '';
+    if (fenceV[gapY]) fenceV[gapY][Math.min(W, x1 + 1)] = '';
+    markProtectedRect(x0 - 1, y0 - 1, x1 + 1, y1 + 1);
+  }
+
+  function addTreeThicket(cx0, cy0, rx, ry, density) {
+    for (let y = cy0 - ry; y <= cy0 + ry; y++) {
+      for (let x = cx0 - rx; x <= cx0 + rx; x++) {
+        if (!inMap(x, y) || floors[y][x] === 'water' || isProtected(x, y)) continue;
+        const nx = (x - cx0) / Math.max(1, rx);
+        const ny = (y - cy0) / Math.max(1, ry);
+        if (nx * nx + ny * ny > 1.0) continue;
+        if (rng() < density) {
+          floors[y][x] = rng() > 0.45 ? 'grass2' : 'dirt';
+          walls[y][x] = 'wall_border_alpha';
+        }
+      }
+    }
+  }
+
+  function addTreeCluster(cx, cy, radius, density) {
+    density = Math.min(0.95, density * forestPower);
+    for (let y = cy - radius; y <= cy + radius; y++) {
+      for (let x = cx - radius; x <= cx + radius; x++) {
+        if (!inMap(x, y) || floors[y][x] === 'water' || isProtected(x, y)) continue;
+        const dx = x - cx;
+        const dy = y - cy;
+        const dist2 = dx * dx + dy * dy;
+        const limit = radius * radius + rng() * 2.5;
+        if (dist2 > limit) continue;
+        if (rng() < density) {
+          floors[y][x] = rng() > 0.5 ? 'grass2' : 'dirt';
+          walls[y][x] = 'wall_border_alpha';
+        }
+      }
+    }
+  }
+
+  function addBrokenTreeRun(x0, y0, x1, y1, chance) {
+    chance = Math.min(0.95, chance * forestPower);
+    const horizontal = y0 === y1;
+    const a = horizontal ? Math.min(x0, x1) : Math.min(y0, y1);
+    const b = horizontal ? Math.max(x0, x1) : Math.max(y0, y1);
+    let gap = 0;
+    for (let i = a; i <= b; i++) {
+      if (gap > 0) {
+        gap--;
+        continue;
+      }
+      if (rng() < 0.18) {
+        gap = 1 + Math.floor(rng() * 3);
+        continue;
+      }
+      const x = horizontal ? i : x0;
+      const y = horizontal ? y0 : i;
+      if (!inMap(x, y) || floors[y][x] === 'water' || isProtected(x, y)) continue;
+      if (rng() < chance) {
+        floors[y][x] = rng() > 0.55 ? 'grass2' : 'dirt';
+        walls[y][x] = 'wall_border_alpha';
+      }
+    }
+  }
+
+  function addRoadsideBlockers(points, chance) {
+    const sideOffset = len(3, 2);
+    for (let i = 0; i < points.length - 1; i++) {
+      const ax = points[i][0];
+      const ay = points[i][1];
+      const bx = points[i + 1][0];
+      const by = points[i + 1][1];
+      if (ax === bx) {
+        const yA = Math.min(ay, by);
+        const yB = Math.max(ay, by);
+        for (let y = yA; y <= yB; y++) {
+          for (const dx of [-sideOffset, sideOffset]) {
+            const x = ax + dx;
+            if (inMap(x, y) && !isProtected(x, y) && floors[y][x] !== 'water' && rng() < chance) {
+              addTreeCluster(x, y, len(1 + Math.floor(rng() * 2), 1), 0.55);
+            }
+          }
+        }
+      } else if (ay === by) {
+        const xA = Math.min(ax, bx);
+        const xB = Math.max(ax, bx);
+        for (let x = xA; x <= xB; x++) {
+          for (const dy of [-sideOffset, sideOffset]) {
+            const y = ay + dy;
+            if (inMap(x, y) && !isProtected(x, y) && floors[y][x] !== 'water' && rng() < chance) {
+              addTreeCluster(x, y, len(1 + Math.floor(rng() * 2), 1), 0.55);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  const mainPath = [
+    [10, 8], [19, 8], [19, 15], [11, 15], [11, 22],
+    [26, 22], [26, 30], [34, 30], [34, 38],
+    [31, 38], [31, 45], [47, 45], [47, 56], [57, 56]
+  ].map(pt);
+  carvePath(mainPath, road(1), 'dirt2');
+  const branchNorthWest = [[11, 22], [7, 22], [7, 30], [13, 30]].map(pt);
+  const branchOutpost = [[34, 23], [44, 23], [44, 17], [53, 17]].map(pt);
+  const branchWestVillage = [[31, 45], [20, 45], [20, 52]].map(pt);
+  carvePath(branchNorthWest, road(1), 'dirt2');
+  carvePath(branchOutpost, road(1), 'dirt2');
+  carvePath(branchWestVillage, road(1), 'dirt2');
+  carveSegment(bx(26), by(30), bx(26), by(36), road(2), 'dirt2');
+  carveSegment(bx(18), by(31), bx(52), by(31), road(1), 'dirt2');
+  carveSegment(bx(34), by(23), bx(34), by(40), road(1), 'dirt2');
+  carveSegment(bx(30), by(56), bx(57), by(56), road(0), 'dirt2');
+  carveSegment(bx(47), by(47), bx(47), by(57), road(0), 'dirt2');
+  addRoadsideBlockers(mainPath, 0.18);
+  addRoadsideBlockers(branchNorthWest, 0.22);
+  addRoadsideBlockers(branchOutpost, 0.24);
+
+  function addForestMaze(x0, y0, x1, y1) {
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        if (floors[y][x] !== 'water' && rng() > 0.82) floors[y][x] = 'dirt';
+      }
+    }
+
+    const area = Math.max(1, (x1 - x0 + 1) * (y1 - y0 + 1));
+    const forestCountScale = Math.max(0, Math.min(2, forestPower));
+    const clusterCount = Math.floor(Math.max(12, area / 42) * forestCountScale);
+    for (let i = 0; i < clusterCount; i++) {
+      const cx = x0 + 2 + Math.floor(rng() * Math.max(1, x1 - x0 - 3));
+      const cy = y0 + 2 + Math.floor(rng() * Math.max(1, y1 - y0 - 3));
+      addTreeCluster(cx, cy, len(1 + Math.floor(rng() * 3), 1), 0.46 + rng() * 0.24);
+    }
+
+    const runCount = Math.floor(Math.max(4, area / 130) * forestCountScale);
+    for (let i = 0; i < runCount; i++) {
+      const horizontal = rng() > 0.5;
+      if (horizontal) {
+        const y = y0 + 2 + Math.floor(rng() * Math.max(1, y1 - y0 - 3));
+        const xA = x0 + 1 + Math.floor(rng() * Math.max(1, x1 - x0 - 8));
+        const runLen = len(5 + Math.floor(rng() * 9), 3);
+        addBrokenTreeRun(xA, y, Math.min(x1 - 1, xA + runLen), y, 0.74);
+      } else {
+        const x = x0 + 2 + Math.floor(rng() * Math.max(1, x1 - x0 - 3));
+        const yA = y0 + 1 + Math.floor(rng() * Math.max(1, y1 - y0 - 8));
+        const runLen = len(5 + Math.floor(rng() * 9), 3);
+        addBrokenTreeRun(x, yA, x, Math.min(y1 - 1, yA + runLen), 0.74);
+      }
+    }
+  }
+
+  {
+    const r = rect(3, 3, 55, 24);
+    addForestMaze(r[0], r[1], r[2], r[3]);
+  }
+  {
+    const r = rect(3, 39, 55, 50);
+    addForestMaze(r[0], r[1], r[2], r[3]);
+  }
+
+  function ringDirt(x0, y0, x1, y1) {
+    for (let y = y0 - 1; y <= y1 + 1; y++) {
+      for (let x = x0 - 1; x <= x1 + 1; x++) {
+        if (!inMap(x, y) || floors[y][x] === 'water') continue;
+        if (x >= x0 && x <= x1 && y >= y0 && y <= y1) continue;
+        if (!walls[y][x]) floors[y][x] = rng() > 0.45 ? 'dirt2' : 'dirt';
+        markProtected(x, y);
+      }
+    }
+    markProtectedRect(x0 - 2, y0 - 2, x1 + 2, y1 + 2);
+  }
+
+  function placeBuilding(x0, y0, w, h, spec, doorSide) {
+    x0 = Math.max(1, Math.min(W - 2, x0));
+    y0 = Math.max(1, Math.min(H - 2, y0));
+    w = Math.max(3, Math.min(w, W - x0 - 1));
+    h = Math.max(3, Math.min(h, H - y0 - 1));
+    if (w < 4 || h < 4) return;
+    const x1 = x0 + w - 1;
+    const y1 = y0 + h - 1;
+    ringDirt(x0, y0, x1, y1);
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        floors[y][x] = spec.floor;
+        walls[y][x] = '';
+        markers[y][x] = '';
+        markProtected(x, y);
+      }
+    }
+    for (let x = x0; x <= x1; x++) {
+      walls[y0][x] = spec.outer;
+      walls[y1][x] = spec.outer;
+      markProtected(x, y0);
+      markProtected(x, y1);
+    }
+    for (let y = y0; y <= y1; y++) {
+      walls[y][x0] = spec.outer;
+      walls[y][x1] = spec.outer;
+      markProtected(x0, y);
+      markProtected(x1, y);
+    }
+
+    const dx = doorSide === 'east' ? x1 : doorSide === 'west' ? x0 : x0 + Math.floor(w / 2);
+    const dy = doorSide === 'south' ? y1 : doorSide === 'north' ? y0 : y0 + Math.floor(h / 2);
+    placeDoorOpening(dx, dy);
+    markProtected(dx, dy);
+    const approach = doorSide === 'north' || doorSide === 'south'
+      ? [[dx, dy - 1], [dx, dy + 1]]
+      : [[dx - 1, dy], [dx + 1, dy]];
+    for (const [ax, ay] of approach) markProtected(ax, ay);
+
+    if (w >= 8 && h >= 7 && spec.insideA) {
+      const midX = x0 + Math.floor(w / 2);
+      for (let y = y0 + 1; y < y1; y++) walls[y][midX] = spec.insideA;
+      const gapY = Math.max(y0 + 2, Math.min(y1 - 2, y0 + Math.floor(h * 0.35)));
+      placeDoorOpening(midX, gapY);
+      markProtected(midX, gapY);
+      markProtected(midX - 1, gapY);
+      markProtected(midX + 1, gapY);
+    }
+    if (w >= 10 && h >= 8 && spec.insideB) {
+      const midY = y0 + Math.floor(h / 2);
+      for (let x = x0 + 1; x < x1; x++) walls[midY][x] = spec.insideB;
+      const gapX = Math.max(x0 + 2, Math.min(x1 - 2, x0 + Math.floor(w * 0.65)));
+      placeDoorOpening(gapX, midY);
+      markProtected(gapX, midY);
+      markProtected(gapX, midY - 1);
+      markProtected(gapX, midY + 1);
+    }
+    if (spec.detail && w >= 9 && h >= 7) {
+      walls[y0 + 2][x1 - 2] = spec.detail;
+    }
+  }
+
+  const HOUSE_WOOD = {
+    outer: 'wall_wood',
+    insideA: 'wall_house_inside',
+    insideB: 'wall_house_wallpaper',
+    detail: 'wall_house_photo',
+    floor: 'carpet_building'
+  };
+  const HOUSE_GARAGE_SHELL = {
+    outer: 'wall_garage_outside',
+    insideA: 'wall_house_inside',
+    insideB: 'wall_house_wallpaper',
+    detail: 'wall_house_photo',
+    floor: 'carpet_building'
+  };
+  const MIL = {
+    outer: 'wall_mil_wall2_outside',
+    insideA: 'wall_mil_inside',
+    insideB: 'wall_mil_wall2_inside',
+    detail: 'wall_mil_window_inside',
+    floor: 'tiles'
+  };
+  const GARAGE = {
+    outer: 'wall_garage_outside',
+    insideA: 'wall_garage_inside',
+    insideB: 'wall_barn_mixed',
+    detail: '',
+    floor: 'concrete_garage'
+  };
+  function houseSpec() {
+    return rng() < 0.64 ? HOUSE_WOOD : HOUSE_GARAGE_SHELL;
+  }
+
+  // Small northern hamlet tucked into the forest maze.
+  addScaledFieldPatch(5, 25, 14, 33);
+  placeScaledBuilding(5, 27, 7, 6, houseSpec(), 'east');
+  placeScaledBuilding(13, 29, 8, 6, GARAGE, 'west');
+
+  // Utility/military pocket near the north-east forest edge.
+  addScaledFieldPatch(47, 13, 55, 21);
+  placeScaledBuilding(49, 14, 8, 6, MIL, 'south');
+
+  // First town as the forest opens south.
+  addScaledFieldPatch(8, 27, 16, 38);
+  addScaledFieldPatch(24, 25, 34, 32);
+  addScaledFieldPatch(49, 37, 56, 45);
+  placeScaledBuilding(18, 24, 8, 6, houseSpec(), 'south');
+  placeScaledBuilding(39, 23, 9, 6, GARAGE, 'south');
+  placeScaledBuilding(18, 34, 10, 7, MIL, 'north');
+  placeScaledBuilding(40, 34, 7, 6, houseSpec(), 'west');
+
+  // Fenced outside yard beside town.
+  const yardX0 = bx(49), yardY0 = by(25), yardX1 = bx(56), yardY1 = by(34);
+  for (let y = yardY0; y <= yardY1; y++) {
+    for (let x = yardX0; x <= yardX1; x++) {
+      floors[y][x] = 'concrete_garage';
+      markProtected(x, y);
+    }
+  }
+  markProtectedRect(yardX0 - 2, yardY0 - 2, yardX1 + 2, yardY1 + 2);
+  for (let x = yardX0; x <= yardX1; x++) {
+    fenceH[yardY0][x] = 'wall_fence';
+    fenceH[Math.min(H, yardY1 + 1)][x] = 'wall_fence';
+  }
+  for (let y = yardY0; y <= yardY1; y++) {
+    fenceV[y][yardX0] = 'wall_fence';
+    fenceV[y][Math.min(W, yardX1 + 1)] = 'wall_fence';
+  }
+  fenceV[by(30)][yardX0] = '';
+
+  // Final town on the south-east coast.
+  addScaledFieldPatch(5, 45, 14, 50);
+  addScaledFieldPatch(25, 54, 38, 57);
+  addScaledFieldPatch(43, 50, 55, 55);
+  placeScaledBuilding(27, 48, 10, 6, MIL, 'south');
+  placeScaledBuilding(40, 48, 7, 6, houseSpec(), 'east');
+  placeScaledBuilding(15, 50, 10, 6, GARAGE, 'east');
+  placeScaledBuilding(6, 51, 7, 6, houseSpec(), 'east');
+  placeScaledBuilding(50, 49, 6, 6, houseSpec(), 'east');
+  placeScaledBuilding(34, 41, 9, 6, GARAGE, 'south');
+
+  // Shore/pier strip beside the final town.
+  carveSegment(bx(40), by(57), bx(57), by(57), road(1), 'dirt2');
+  carveSegment(bx(48), by(56), bx(48), by(59), road(1), 'concrete_garage');
+
+  function canPlaceExtraBuilding(x0, y0, w, h) {
+    const x1 = x0 + w - 1;
+    const y1 = y0 + h - 1;
+    if (x0 < 2 || y0 < 2 || x1 >= W - eastCoastWidth - 2 || y1 >= H - southCoastWidth - 2) return false;
+    for (let y = y0 - 1; y <= y1 + 1; y++) {
+      for (let x = x0 - 1; x <= x1 + 1; x++) {
+        if (!inMap(x, y) || floors[y][x] === 'water' || isProtected(x, y) || walls[y][x] || markers[y][x])
+          return false;
+      }
+    }
+    return true;
+  }
+
+  function placeExtraBuildings() {
+    const sides = ['north', 'south', 'east', 'west'];
+    let attempts = Math.max(0, buildingBudget) * 90;
+    while (buildingBudget > 0 && attempts-- > 0) {
+      let w = uiBldgMin + Math.floor(rng() * Math.max(1, uiBldgMax - uiBldgMin + 1));
+      let h = uiBldgMin + Math.floor(rng() * Math.max(1, uiBldgMax - uiBldgMin + 1));
+      if (rng() < 0.5) { const t = w; w = h; h = t; }
+      const maxX = Math.max(3, W - eastCoastWidth - w - 2);
+      const maxY = Math.max(3, H - southCoastWidth - h - 2);
+      const x0 = 3 + Math.floor(rng() * Math.max(1, maxX - 3));
+      const y0 = 3 + Math.floor(rng() * Math.max(1, maxY - 3));
+      if (!canPlaceExtraBuilding(x0, y0, w, h)) continue;
+      const spec = rng() < 0.16 ? MIL : rng() < 0.42 ? GARAGE : houseSpec();
+      buildingBudget--;
+      placeBuilding(x0, y0, w, h, spec, sides[Math.floor(rng() * sides.length)]);
+    }
+  }
+  placeExtraBuildings();
+
+  // Dense blockers around settlement edges, while roads/buildings/fields stay protected.
+  addScaledTreeThicket(8, 12, 7, 8, 0.42);
+  addScaledTreeThicket(31, 13, 10, 8, 0.34);
+  addScaledTreeThicket(53, 30, 7, 9, 0.38);
+  addScaledTreeThicket(10, 42, 8, 8, 0.36);
+  addScaledTreeThicket(38, 43, 10, 7, 0.28);
+  addScaledTreeCluster(16, 26, 2, 0.62);
+  addScaledTreeCluster(35, 25, 2, 0.58);
+  addScaledTreeCluster(48, 40, 2, 0.52);
+  addScaledTreeCluster(22, 49, 2, 0.58);
+  addScaledTreeCluster(44, 53, 2, 0.48);
+
+  // Spawn in the northern forest approach.
+  const SPAWN_X = bx(10);
+  const SPAWN_Y = by(8);
+  carveRect(SPAWN_X - 1, SPAWN_Y - 1, SPAWN_X + 1, SPAWN_Y + 1, 'grass2');
+  markers[SPAWN_Y][SPAWN_X] = 'spawn_player';
+
+  const walkableTiles = ['grass', 'grass2', 'dirt', 'dirt2', 'concrete_garage', 'carpet_building', 'tile_round', 'tiles'];
+  function isWalkable(x, y) {
+    if (!inMap(x, y)) return false;
+    if (!walkableTiles.includes(floors[y][x])) return false;
+    if (walls[y][x]) return false;
+    if (markers[y][x]) return false;
+    return true;
+  }
+  function placeMarkers(count, ids) {
+    let placed = 0;
+    let attempts = count * 120;
+    const margin = len(4, 3);
+    while (placed < count && attempts-- > 0) {
+      const x = Math.min(W - 1, margin + Math.floor(rng() * Math.max(1, W - margin * 2)));
+      const y = Math.min(H - 1, margin + Math.floor(rng() * Math.max(1, H - margin * 2)));
+      if (!isWalkable(x, y)) continue;
+      markers[y][x] = ids[Math.floor(rng() * ids.length)];
+      placed++;
+    }
+  }
+  placeMarkers(numEnemies, ['spawn_zombie', 'spawn_zombie', 'spawn_zombie', 'spawn_ru', 'spawn_ru', 'spawn_blu']);
+  placeMarkers(numPickups, ['pickup', 'health', 'armor']);
+  placeMarkers(numGuns, ['gun_ak', 'gun_m4']);
+  placeMarkers(numAmmo, ['ammo_9mm', 'ammo_762', 'ammo_556']);
+
+  convertFenceWallCellsToEdges(walls, W, H, fenceH, fenceV);
+  sanitizeDisallowedBuildingWalls();
+  sanitizeNoRepeatWallPanels();
+  sanitizeDoorMarkers();
+  renderAll();
+  updateStatusHistory();
+  setSelectionStatus(`Generated forest coast route (seed: ${seedStr.slice(0, 16)}${seedStr.length > 16 ? '...' : ''})`);
+}
+
+// ── Generator entry point ─────────────────────────────────
+function runGenerate(seedStr) {
+  return runGenerateForestCoast(seedStr);
+
+  // Gather params from UI
+  const shape       = document.getElementById('gen-shape').value;
+  const jitter      = parseFloat(document.getElementById('gen-jitter').value);
+  const numBuildings = Math.max(0, Math.min(12, parseInt(document.getElementById('gen-buildings').value) || 0));
+  const bldgMin     = Math.max(4, Math.min(10, parseInt(document.getElementById('gen-bldg-min').value) || 4));
+  const bldgMax     = Math.max(bldgMin, Math.min(10, parseInt(document.getElementById('gen-bldg-max').value) || 8));
+  const numEnemies  = Math.max(0, Math.min(30, parseInt(document.getElementById('gen-enemies').value) || 0));
+  const numPickups  = Math.max(0, Math.min(30, parseInt(document.getElementById('gen-pickups').value) || 0));
+  const treesN      = document.getElementById('gen-trees-n').checked;
+  const treesS      = document.getElementById('gen-trees-s').checked;
+  const treesE      = document.getElementById('gen-trees-e').checked;
+  const treesW      = document.getElementById('gen-trees-w').checked;
+
+  const rng = makeRng(seedStr);
+  const S = MAP_SIZE;
+
+  // Push single undo step BEFORE any changes
+  pushHistory();
+  fenceH = makeEmptyFenceH(S);
+  fenceV = makeEmptyFenceV(S);
+
+  // ── A. Island layout ─────────────────────────────────────
+  // Pre-compute island radii per angle for blob/jagged
+  // For each cell we'll compute distance from centre and compare to radius
+
+  const cx = (S - 1) / 2;
+  const cy = (S - 1) / 2;
+
+  // For jagged/blob: pre-sample a radius offset per degree (360 buckets)
+  const ANGLE_BUCKETS = 360;
+  const angleOffsets = new Float32Array(ANGLE_BUCKETS);
+  if (shape === 'blob') {
+    // Smooth undulation — pre-compute once, use sinusoidal
+    // rng needed for phase shift
+    const phase = rng() * Math.PI * 2;
+    for (let i = 0; i < ANGLE_BUCKETS; i++) {
+      const a = (i / ANGLE_BUCKETS) * Math.PI * 2;
+      angleOffsets[i] = Math.sin(3 * a + phase);
+    }
+  } else if (shape === 'jagged') {
+    // Per-bucket random offset, proportional to coastlineJitter
+    for (let i = 0; i < ANGLE_BUCKETS; i++) {
+      angleOffsets[i] = (rng() - 0.5) * 2; // -1..1, scaled by jitter later
+    }
+  }
+
+  function islandRadius(angle) {
+    const bucket = Math.floor(((angle / (Math.PI * 2) % 1 + 1) % 1) * ANGLE_BUCKETS) % ANGLE_BUCKETS;
+    const baseR = S / 2 - 8;
+    if (shape === 'round') return baseR;
+    if (shape === 'blob') return baseR * (1.0 + 0.15 * angleOffsets[bucket]);
+    if (shape === 'jagged') return baseR + angleOffsets[bucket] * jitter;
+    return baseR;
+  }
+
+  // Fill entire map: classify each cell
+  // Rings from outside in:
+  //   ring 0 (outermost 1 cell): wall_border  (opaque border wall — stands in for "mountain")
+  //   ring 1 (1 cell):  floor_psky
+  //   rings 2-5 (4 cells): water
+  //   interior: water or grass depending on island shape
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const distFromEdge = Math.min(x, y, S - 1 - x, S - 1 - y);
+      floors[y][x] = 'water';
+      walls[y][x]  = '';
+      markers[y][x] = '';
+
+      if (distFromEdge === 0) {
+        // Outermost ring: mountain/border wall on a water floor
+        floors[y][x] = 'water';
+        walls[y][x]  = 'wall_border';
+      } else if (distFromEdge === 1) {
+        floors[y][x] = 'floor_psky';
+        walls[y][x]  = '';
+      } else if (distFromEdge >= 2 && distFromEdge <= 5) {
+        floors[y][x] = 'water';
+        walls[y][x]  = '';
+      } else {
+        // Interior: check island shape
+        const dx = x - cx;
+        const dy = y - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const angle = Math.atan2(dy, dx);
+        const r = islandRadius(angle);
+        floors[y][x] = dist < r ? (rng() > 0.35 ? 'grass2' : 'grass') : 'water';
+        walls[y][x]  = '';
+      }
+    }
+  }
+
+  // Dirt shore: any grass cell adjacent to water → dirt
+  // We need a stable pass — read grass cells then mark dirt after
+  const isGrass = (x, y) => x >= 0 && x < S && y >= 0 && y < S && (floors[y][x] === 'grass' || floors[y][x] === 'grass2');
+  const isWater = (x, y) => x >= 0 && x < S && y >= 0 && y < S && floors[y][x] === 'water';
+
+  const toMakeDirt = [];
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      if (floors[y][x] === 'grass' || floors[y][x] === 'grass2') {
+        if (isWater(x-1,y) || isWater(x+1,y) || isWater(x,y-1) || isWater(x,y+1)) {
+          toMakeDirt.push([x, y]);
+        }
+      }
+    }
+  }
+  for (const [x, y] of toMakeDirt) floors[y][x] = 'dirt';
+
+  // Tree walls: wall_border_alpha on dirt cells adjacent to water, on selected sides
+  // Side definition: N = small y (top), S = large y (bottom), E = large x (right), W = small x (left)
+  const isDirt  = (x, y) => x >= 0 && x < S && y >= 0 && y < S && (floors[y][x] === 'dirt' || floors[y][x] === 'dirt2');
+
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      if (!isDirt(x, y)) continue;
+      // Determine which compass sides this dirt cell faces water on
+      const facesN = isWater(x, y - 1);
+      const facesS = isWater(x, y + 1);
+      const facesE = isWater(x + 1, y);
+      const facesW = isWater(x - 1, y);
+      const wantTree =
+        (treesN && facesN) ||
+        (treesS && facesS) ||
+        (treesE && facesE) ||
+        (treesW && facesW);
+      if (wantTree && rng() > 0.10) {   // ~10% random gaps
+        walls[y][x] = 'wall_border_alpha';
+      }
+    }
+  }
+
+  // ── B. Buildings ──────────────────────────────────────────
+  // Coherent visual families. Exterior shells and interior dividers are paired so generated
+  // buildings do not mix house wallpaper, garage concrete, and military fences randomly.
+  const BUILDING_GROUPS = [
+    {
+      name: 'garage',
+      exterior: 'wall_garage_outside',
+      interiors: ['wall_garage_inside', 'wall_barn_mixed'],
+      floors: ['concrete_garage'],
+      minW: 9, minH: 8
+    },
+    {
+      name: 'house',
+      exterior: 'wall_building',
+      interiors: ['wall_house_inside', 'wall_house_wallpaper'],
+      floors: ['carpet_building'],
+      minW: 8, minH: 8
+    },
+    {
+      name: 'military',
+      exterior: 'wall_mil_wall2_outside',
+      interiors: ['wall_mil_inside', 'wall_mil_wall2_inside'],
+      floors: ['tiles', 'tile_round', 'concrete_garage'],
+      minW: 10, minH: 8
+    },
+    {
+      name: 'yard',
+      exterior: 'wall_fence',
+      interiors: [],
+      floors: ['concrete_garage', 'dirt2'],
+      minW: 9, minH: 7
+    }
+  ];
+  // Track occupancy grid so buildings don't overlap (2-cell buffer)
+  const occupied = new Uint8Array(S * S); // 1 = occupied or buffered
+
+  const isGrassOrDirt = (x, y) => {
+    if (x < 0 || x >= S || y < 0 || y >= S) return false;
+    const f = floors[y][x];
+    return f === 'grass' || f === 'grass2' || f === 'dirt' || f === 'dirt2';
+  };
+
+  function markOccupied(x0, y0, x1, y1, buf) {
+    for (let y = Math.max(0, y0 - buf); y <= Math.min(S-1, y1 + buf); y++) {
+      for (let x = Math.max(0, x0 - buf); x <= Math.min(S-1, x1 + buf); x++) {
+        occupied[y * S + x] = 1;
+      }
+    }
+  }
+
+  for (let b = 0; b < numBuildings; b++) {
+    const group = BUILDING_GROUPS[Math.floor(rng() * BUILDING_GROUPS.length)];
+    const bw = Math.max(group.minW, bldgMin) + Math.floor(rng() * Math.max(1, bldgMax - Math.max(group.minW, bldgMin) + 1));
+    const bh = Math.max(group.minH, bldgMin) + Math.floor(rng() * Math.max(1, bldgMax - Math.max(group.minH, bldgMin) + 1));
+    const wallId = group.exterior;
+    const floorId = group.floors[Math.floor(rng() * group.floors.length)];
+
+    let placed = false;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      // Random top-left, keeping at least 3 cells from edge (psky/water rings)
+      const margin = 6;
+      const px = margin + Math.floor(rng() * (S - bw - margin * 2));
+      const py = margin + Math.floor(rng() * (S - bh - margin * 2));
+
+      // Check all cells in bldg + 2-cell buffer are grass/dirt and not occupied
+      let ok = true;
+      outer:
+      for (let y = py - 2; y <= py + bh + 1; y++) {
+        for (let x = px - 2; x <= px + bw + 1; x++) {
+          if (!isGrassOrDirt(x, y)) { ok = false; break outer; }
+          if (occupied[y * S + x]) { ok = false; break outer; }
+        }
+      }
+      if (!ok) continue;
+
+      // Place building
+      // 1-cell dirt ring around building perimeter (on grass cells)
+      for (let y = py - 1; y <= py + bh; y++) {
+        for (let x = px - 1; x <= px + bw; x++) {
+          if (x < 0 || x >= S || y < 0 || y >= S) continue;
+          if (x >= px && x < px + bw && y >= py && y < py + bh) continue; // interior
+          if (floors[y][x] === 'grass' || floors[y][x] === 'grass2') floors[y][x] = rng() > 0.4 ? 'dirt2' : 'dirt';
+        }
+      }
+
+      // Interior floor = one of the imported building floor materials.
+      for (let y = py; y < py + bh; y++) {
+        for (let x = px; x < px + bw; x++) {
+          floors[y][x] = floorId;
+          walls[y][x]  = '';
+          markers[y][x] = '';
+        }
+      }
+
+      // Perimeter walls
+      for (let y = py; y < py + bh; y++) {
+        for (let x = px; x < px + bw; x++) {
+          const isPerim = (x === px || x === px + bw - 1 || y === py || y === py + bh - 1);
+          if (isPerim) walls[y][x] = wallId;
+        }
+      }
+      if (wallId === 'wall_fence') {
+        for (let y = py; y < py + bh; y++) {
+          for (let x = px; x < px + bw; x++) {
+            const isPerim = (x === px || x === px + bw - 1 || y === py || y === py + bh - 1);
+            if (isPerim) walls[y][x] = '';
+          }
+        }
+        for (let x = px; x < px + bw; x++) {
+          fenceH[py][x] = 'wall_fence';
+          fenceH[py + bh][x] = 'wall_fence';
+        }
+        for (let y = py; y < py + bh; y++) {
+          fenceV[y][px] = 'wall_fence';
+          fenceV[y][px + bw] = 'wall_fence';
+        }
+        const gapSide = Math.floor(rng() * 4);
+        if (gapSide === 0) fenceH[py][px + 1 + Math.floor(rng() * Math.max(1, bw - 2))] = '';
+        if (gapSide === 1) fenceH[py + bh][px + 1 + Math.floor(rng() * Math.max(1, bw - 2))] = '';
+        if (gapSide === 2) fenceV[py + 1 + Math.floor(rng() * Math.max(1, bh - 2))][px] = '';
+        if (gapSide === 3) fenceV[py + 1 + Math.floor(rng() * Math.max(1, bh - 2))][px + bw] = '';
+      }
+
+      // Interior partitions for enclosed buildings. Keep at least one opening per divider.
+      if (group.interiors.length && bw >= 8 && bh >= 8) {
+        const midX = px + Math.floor(bw / 2);
+        const midY = py + Math.floor(bh / 2);
+        const vWall = group.interiors[Math.floor(rng() * group.interiors.length)];
+        const hWall = group.interiors[Math.floor(rng() * group.interiors.length)];
+        for (let y = py + 1; y < py + bh - 1; y++) walls[y][midX] = vWall;
+        placeDoorOpening(midX, Math.max(py + 2, Math.min(py + bh - 3, py + Math.floor(bh * 0.35))));
+        if (bw >= 10) {
+          for (let x = px + 1; x < px + bw - 1; x++) walls[midY][x] = hWall;
+          placeDoorOpening(Math.max(px + 2, Math.min(px + bw - 3, px + Math.floor(bw * 0.65))), midY);
+        }
+        if (group.name === 'house' && bw >= 10 && bh >= 8) {
+          walls[py + 2][px + bw - 2] = 'wall_house_photo';
+        }
+        if (group.name === 'military' && bw >= 10 && bh >= 8) {
+          walls[py + 2][px + bw - 2] = 'wall_mil_window_inside';
+        }
+      }
+
+      // Place one door on a non-corner perimeter cell
+      // Collect candidate side cells: N / S / E / W (exclude corners)
+      const doorCandidates = [];
+      for (let x = px + 1; x < px + bw - 1; x++) {
+        doorCandidates.push([x, py]);          // N side
+        doorCandidates.push([x, py + bh - 1]); // S side
+      }
+      for (let y = py + 1; y < py + bh - 1; y++) {
+        doorCandidates.push([px, y]);           // W side
+        doorCandidates.push([px + bw - 1, y]);  // E side
+      }
+      if (wallId !== 'wall_fence' && doorCandidates.length > 0) {
+        const [dx, dy] = doorCandidates[Math.floor(rng() * doorCandidates.length)];
+        placeDoorOpening(dx, dy);
+      }
+
+      markOccupied(px, py, px + bw - 1, py + bh - 1, 2);
+      placed = true;
+      break;
+    }
+  }
+
+  // ── C. Enemy spawns ───────────────────────────────────────
+  const ENEMY_IDS = ['spawn_zombie', 'spawn_zombie', 'spawn_zombie', 'spawn_zombie',
+                     'spawn_ru', 'spawn_ru', 'spawn_ru',
+                     'spawn_blu', 'spawn_blu']; // goat disabled in builder generation
+
+  const isWalkable = (x, y) => {
+    if (x < 0 || x >= S || y < 0 || y >= S) return false;
+    const f = floors[y][x];
+    if (f !== 'grass' && f !== 'grass2' && f !== 'dirt' && f !== 'dirt2') return false;
+    if (walls[y][x])   return false;
+    if (markers[y][x]) return false;
+    return true;
+  };
+
+  function placeMarkers(count, idList) {
+    let placed = 0, maxAttempts = count * 80;
+    while (placed < count && maxAttempts-- > 0) {
+      const x = Math.floor(rng() * S);
+      const y = Math.floor(rng() * S);
+      if (!isWalkable(x, y)) continue;
+      markers[y][x] = idList[Math.floor(rng() * idList.length)];
+      placed++;
+    }
+  }
+
+  placeMarkers(numEnemies, ENEMY_IDS);
+
+  // ── D. Pickups ────────────────────────────────────────────
+  // Only one pickup tile id exists in this palette: 'pickup'
+  placeMarkers(numPickups, ['pickup']);
+
+  // ── E. Player spawn safe-zone ─────────────────────────────
+  // Force a 3x3 grass/no-wall zone centred on (10,37) so the player has room to move
+  // regardless of island shape or building placement.  After clearing, place the
+  // spawn_player marker at the centre so it is visible in the editor and can be moved.
+  const SPAWN_X = 10;
+  const SPAWN_Y = 37;
+  for (let sy = SPAWN_Y - 1; sy <= SPAWN_Y + 1; sy++) {
+    for (let sx = SPAWN_X - 1; sx <= SPAWN_X + 1; sx++) {
+      if (sx >= 0 && sx < S && sy >= 0 && sy < S) {
+        floors[sy][sx]  = 'grass';
+        walls[sy][sx]   = '';
+        markers[sy][sx] = '';
+      }
+    }
+  }
+  // Place spawn_player at the safe-zone centre.
+  markers[SPAWN_Y][SPAWN_X] = 'spawn_player';
+
+  // Convert generated yard fence cells into explicit thin edge barriers.
+  convertFenceWallCellsToEdges(walls, S, fenceH, fenceV);
+  sanitizeNoRepeatWallPanels();
+
+  // ── Done: single repaint ──────────────────────────────────
+  renderAll();
+  updateStatusHistory();
+  setSelectionStatus(`Generated (seed: ${seedStr.slice(0, 16)}${seedStr.length > 16 ? '...' : ''})`);
+}
+
+// ── Generate UI wiring ────────────────────────────────────
+(function() {
+  const presetSelect = document.getElementById('gen-preset');
+  const seedInput  = document.getElementById('gen-seed-input');
+  const variantInput = document.getElementById('gen-variant');
+  const btnGen     = document.getElementById('btn-generate');
+  const btnRegen   = document.getElementById('btn-regenerate');
+  const btnVariantPrev = document.getElementById('btn-variant-prev');
+  const btnVariantNext = document.getElementById('btn-variant-next');
+  const paramsPanel = document.getElementById('gen-params');
+  const paramsToggle = document.getElementById('gen-params-toggle');
+  const presets = {
+    forest_route: { enemies: 12, pickups: 8, guns: 3, ammo: 10, buildings: 10, forest: 55, min: 4, max: 10, shape: 'round', jitter: 2 },
+    combat_route: { enemies: 32, pickups: 14, guns: 6, ammo: 28, buildings: 14, forest: 70, min: 5, max: 14, shape: 'jagged', jitter: 3 },
+    town_check: { enemies: 14, pickups: 14, guns: 5, ammo: 18, buildings: 20, forest: 35, min: 5, max: 18, shape: 'blob', jitter: 1.5 },
+    quiet_walk: { enemies: 4, pickups: 5, guns: 1, ammo: 5, buildings: 6, forest: 38, min: 4, max: 9, shape: 'round', jitter: 1 },
+  };
+
+  // Restore last seed from localStorage
+  const savedSeed = localStorage.getItem('doomtest_genSeed');
+  if (savedSeed) seedInput.value = savedSeed;
+  const savedVariant = parseInt(localStorage.getItem('doomtest_genVariant') || '0', 10);
+  variantInput.value = Number.isFinite(savedVariant) ? Math.max(0, savedVariant) : 0;
+  const savedPreset = localStorage.getItem('doomtest_genPreset');
+  if (savedPreset && presets[savedPreset]) presetSelect.value = savedPreset;
+
+  function applyPreset() {
+    const p = presets[presetSelect.value] || presets.forest_route;
+    document.getElementById('gen-enemies').value = p.enemies;
+    document.getElementById('gen-pickups').value = p.pickups;
+    document.getElementById('gen-guns').value = p.guns;
+    document.getElementById('gen-ammo').value = p.ammo;
+    document.getElementById('gen-buildings').value = p.buildings;
+    document.getElementById('gen-forest').value = p.forest;
+    document.getElementById('gen-bldg-min').value = p.min;
+    document.getElementById('gen-bldg-max').value = p.max;
+    document.getElementById('gen-shape').value = p.shape;
+    document.getElementById('gen-jitter').value = p.jitter;
+    syncGeneratorSliderValues();
+    localStorage.setItem('doomtest_genPreset', presetSelect.value);
+  }
+  presetSelect.addEventListener('change', applyPreset);
+
+  // Params toggle
+  paramsToggle.addEventListener('click', () => {
+    paramsPanel.classList.toggle('open');
+    paramsToggle.textContent = paramsPanel.classList.contains('open') ? 'Hide details' : 'Details';
+  });
+
+  const generatorSliders = ['gen-jitter', 'gen-buildings', 'gen-forest', 'gen-bldg-min', 'gen-bldg-max', 'gen-enemies', 'gen-pickups', 'gen-guns', 'gen-ammo'];
+  function syncGeneratorSliderValues() {
+    const minInput = document.getElementById('gen-bldg-min');
+    const maxInput = document.getElementById('gen-bldg-max');
+    if (minInput && maxInput && parseInt(maxInput.value, 10) < parseInt(minInput.value, 10))
+      maxInput.value = minInput.value;
+    for (const id of generatorSliders) {
+      const input = document.getElementById(id);
+      const value = document.getElementById(id + '-val');
+      if (input && value) value.textContent = input.value;
+    }
+  }
+  for (const id of generatorSliders) {
+    const input = document.getElementById(id);
+    if (input) input.addEventListener('input', syncGeneratorSliderValues);
+  }
+  applyPreset();
+
+  function flashSeedInput() {
+    seedInput.classList.remove('flash');
+    // Force reflow so the transition restart fires
+    void seedInput.offsetWidth;
+    seedInput.classList.add('flash');
+    setTimeout(() => seedInput.classList.remove('flash'), 600);
+  }
+
+  function randomSeed() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function getVariant() {
+    const n = parseInt(variantInput.value, 10);
+    return Number.isFinite(n) ? Math.max(0, Math.min(9999, n)) : 0;
+  }
+
+  function buildRunSeed(baseSeed, variant) {
+    return `${baseSeed}|preset=${presetSelect.value}|size=${mapLabel()}|variant=${variant}`;
+  }
+
+  function runCurrent(baseSeed, variant, label) {
+    seedInput.value = baseSeed;
+    variantInput.value = variant;
+    localStorage.setItem('doomtest_genSeed', baseSeed);
+    localStorage.setItem('doomtest_genVariant', String(variant));
+    localStorage.setItem('doomtest_genPreset', presetSelect.value);
+    const runSeed = buildRunSeed(baseSeed, variant);
+    runGenerate(runSeed);
+    setSelectionStatus(`${label} ${mapLabel()} seed ${baseSeed} variant ${variant}`);
+  }
+
+  function doGenerate() {
+    const seed = randomSeed();
+    flashSeedInput();
+    runCurrent(seed, 0, 'Generated new');
+  }
+
+  function doRegenerate() {
+    let seed = seedInput.value.trim();
+    if (!seed) {
+      seed = randomSeed();
+      flashSeedInput();
+    }
+    runCurrent(seed, getVariant(), 'Regenerated');
+  }
+
+  function stepVariant(delta) {
+    let seed = seedInput.value.trim();
+    if (!seed) {
+      seed = randomSeed();
+      flashSeedInput();
+    }
+    runCurrent(seed, Math.max(0, getVariant() + delta), 'Generated variant');
+  }
+
+  btnGen.addEventListener('click', doGenerate);
+  btnRegen.addEventListener('click', doRegenerate);
+  btnVariantPrev.addEventListener('click', () => stepVariant(-1));
+  btnVariantNext.addEventListener('click', () => stepVariant(1));
+  variantInput.addEventListener('change', () => {
+    variantInput.value = getVariant();
+    localStorage.setItem('doomtest_genVariant', String(getVariant()));
+  });
+
+  // Ctrl+G shortcut generates a fresh seed; Regen keeps the current one.
+  document.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.key !== 'g') return;
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    e.preventDefault();
+    doGenerate();
+  });
+})();
+</script>
+</body>
+</html>

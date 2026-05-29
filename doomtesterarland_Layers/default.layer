@@ -1,0 +1,45 @@
+$grp GenericEntity {
+ {
+  components {
+   MeshObject "{69688DCED1159205}" {
+    Object "{C8F4BFCD971D5A0A}Assets/Structures/Industrial/Houses/FactoryHallWIP_01/dst/BlockPile_01_dst_01.xob"
+   }
+  }
+  coords 1065.33 39.151 2973.036
+  angles 0 -178.325 0
+ }
+ {
+  components {
+   MeshObject "{69688DCED1159205}" {
+    Object "{C8F4BFCD971D5A0A}Assets/Structures/Industrial/Houses/FactoryHallWIP_01/dst/BlockPile_01_dst_01.xob"
+   }
+  }
+  coords 1070.212 41.015 2972.197
+ }
+}
+GenericEntity : "{1F3291C2A7E2BA00}Prefabs/Props/Wrecks/BRDM2_wreck/BRDM2_wreck_static.et" {
+ coords 1077.508 42.53 2978.501
+}
+GenericEntity : "{2BCCA31989E825C8}PrefabLibrary/DefaultLibrary/Props/Military/BTR70_wreck.et" {
+ coords 1078.463 40.569 2977.847
+}
+GenericEntity ARGHARCADE : "{8EF9A7BC7B9C732E}Prefabs/Props/Industrial/BenchDrill_01_table.et" {
+ coords 1068.473 39.151 2970.639
+ angles 0 87.522 0
+ {
+  GenericEntity : "{DDF9D07F3A903AEF}Prefabs/DOOM/DoomArcadeMonitor.et" {
+   coords 0.109 1.003 -0.001
+   angles 0 -90.152 0
+  }
+ }
+}
+GenericEntity : "{B70A5B6077770001}Prefabs/PostFX/DOOM_PixelFXActivator.et" {
+ coords 1066.837 39.151 2969.858
+}
+GenericEntity : "{CD7AE675C0059D3B}PrefabLibrary/DefaultLibrary/Props/Military/BMP1_wreck.et" {
+ coords 1078.38 39.125 2976.148
+}
+GenericEntity : "{F857D65788E3BA3A}PrefabLibrary/DefaultLibrary/Props/Naval/BoatWreck_01.et" {
+ coords 1077.363 39.585 2976.108
+ angles 0.04 0 90
+}

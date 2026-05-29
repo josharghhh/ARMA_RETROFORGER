@@ -1,0 +1,8 @@
+GameProject {
+ ID "DOOMTEST"
+ GUID "444F4F4D54455354"
+ TITLE "DOOMTEST"
+ Dependencies {
+  "58D0FB3206B6F859"
+ }
+}

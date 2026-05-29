@@ -1,0 +1,11 @@
+MatPBRBasicGlass {
+ EmissiveLV 13.419
+ EmissiveAbsoluteLV 0
+ ApplyAlbedoToEmissive 1
+ SpecularMul 2.04
+ RoughnessScale 0.638
+ BCRMap "{EABAA25E078B648A}Assets/Arcade/Arcade Game/Data/glass_BCR.edds"
+ OpacityMap "{0527EB8210F1A032}system/textures/defGreyLinear.edds"
+ NormalPower 3.417
+ NMOMap "{D26219CCDEFC3614}Assets/Arcade/Arcade Game/Data/glass_NMO.edds"
+}

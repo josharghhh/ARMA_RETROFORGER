@@ -1,0 +1,25 @@
+GenericEntity {
+ ID "B70A5B6077770001"
+ components {
+  DOOM_PixelFXActivator "{B70A5B6077770005}" {
+  }
+  SCR_EditableEntityComponent "{B70A5B6077770002}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{B70A5B6077770003}" {
+    Name "Pixel FX Activator"
+    Description "Drop in world to auto-enable retro pixel post-process on load."
+    m_aAuthoredLabels {
+     CONTENT_MODDED ENTITYTYPE_OBJECT
+    }
+    m_aAutoLabels {
+     CONTENT_MODDED ENTITYTYPE_OBJECT SIZE_S
+    }
+   }
+   m_EntityInteraction SCR_EditableEntityInteraction "{B70A5B6077770004}" {
+   }
+   m_Flags PLACEABLE
+  }
+  RplComponent "{696C037A0BD06C99}" {
+  }
+ }
+ coords 68.541 1 155.466
+}

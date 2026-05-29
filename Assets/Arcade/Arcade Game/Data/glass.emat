@@ -1,0 +1,12 @@
+MatPBRBasic {
+ Color 0.004 0.004 0.004 0.261
+ Emissive 0.016 0.043 0.1 0
+ EmissiveLV 1.162
+ EmissiveAbsoluteLV 0
+ ApplyAlbedoToEmissive 1
+ SpecularMul 3.21
+ RoughnessScale 3.797
+ BCRMap "{7AABFC9C1466655A}UI/Textures/DOOM/arghmenu/menufull.edds"
+ NormalPower 1.034
+ NMOMap "{D26219CCDEFC3614}Assets/Arcade/Arcade Game/Data/glass_NMO.edds"
+}

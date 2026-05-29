@@ -1,0 +1,63 @@
+FrameWidgetClass {
+ Name "DoomCracktroRoot"
+ Slot FrameWidgetSlot "{CRK-ROOT-SLOT}" {
+  Anchor 0 0 1 1
+  OffsetLeft 0
+  OffsetTop 0
+  OffsetRight 0
+  OffsetBottom 0
+ }
+ {
+  ImageWidgetClass "{CRK-BG}" {
+   Name "CracktroBg"
+   Slot FrameWidgetSlot "{CRK-BG-SLOT}" {
+    Anchor 0 0 1 1
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 0
+    OffsetBottom 0
+   }
+   Color 0 0 0 1
+   Image "{61CD80AFA2522C8F}UI/Textures/DOOM/arghmenu/background.edds"
+  }
+  CanvasWidgetClass "{CRK-CANVAS}" {
+   Name "CracktroCanvas"
+   Slot FrameWidgetSlot "{CRK-CANVAS-SLOT}" {
+    Anchor 0 0 1 1
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 0
+    OffsetBottom 0
+   }
+  }
+  RichTextWidgetClass "{CRK-CREDITS}" {
+   Name "CreditsRoll"
+   Slot FrameWidgetSlot "{CRK-CREDITS-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 1200
+    OffsetBottom 6000
+   }
+   Color 0.92 0.96 1 1
+   Text "CREDITS"
+   "Font Size" 28
+   "Horizontal Alignment" Center
+   Wrap 1
+  }
+  RichTextWidgetClass "{CRK-SKIP}" {
+   Name "SkipHint"
+   Slot FrameWidgetSlot "{CRK-SKIP-SLOT}" {
+    Anchor 1 1 1 1
+    OffsetLeft -360
+    OffsetTop -48
+    OffsetRight -16
+    OffsetBottom -12
+   }
+   Color 0.8 0.8 0.8 0.8
+   Text "PRESS ESC TO SKIP"
+   "Font Size" 22
+   "Horizontal Alignment" Right
+  }
+ }
+}

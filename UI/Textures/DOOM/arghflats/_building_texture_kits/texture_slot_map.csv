@@ -1,0 +1,21 @@
+family,slot,source_filename,current_runtime_id,current_runtime_path,notes
+house,exterior,house_ext_wall.png,TEX_BASE,UI/Textures/DOOM/arghflats/_required_import_pngs/wallbuidin.edds,plain outside shell
+house,interior_plain,house_int_plaster_wall.png,TEX_HOUSE_INSIDE,UI/Textures/DOOM/arghflats/_required_import_pngs/House1/insidehousewall.edds,room dividers
+house,interior_wallpaper,house_int_wallpaper_wall.png,TEX_HOUSE_WALLPAPER,UI/Textures/DOOM/arghflats/_required_import_pngs/House1/insidehousewallpaper.edds,decorative room wall
+house,detail_photo_window,house_detail_photo_window_wall.png,TEX_HOUSE_PHOTO_WALL,UI/Textures/DOOM/arghflats/_required_import_pngs/House1/insidehousewallphoto.edds,single-cell detail
+house,floor,house_floor_carpet.png,FLOOR_CARPET_BUILDING,UI/Textures/DOOM/arghflats/_required_import_pngs/House1/carpet buildinghouseground.edds,indoor floor
+military,exterior_concrete,mil_ext_concrete_wall.png,TEX_MIL_CONCRETE_EXT,UI/Textures/DOOM/arghflats/_required_import_pngs/Military/Walls_exterior/concrete.edds,outer shell
+military,exterior_panel,mil_ext_panel_wall.png,TEX_MIL_CONCRETE_PANEL,UI/Textures/DOOM/arghflats/_required_import_pngs/Military/Walls_exterior/concrete.edds,outer/support wall
+military,interior_green,mil_int_green_wall.png,TEX_MIL_GREEN_INSIDE,UI/Textures/DOOM/arghflats/_required_import_pngs/Military/inside/walls/insidemilitarywall.edds,main room divider
+military,interior_panel,mil_int_panel_wall.png,TEX_MIL_WALL2_INSIDE,UI/Textures/DOOM/arghflats/_required_import_pngs/Military/inside/walls/wall2inside.edds,secondary divider
+military,detail_window,mil_detail_window_wall.png,TEX_MIL_WINDOW_INSIDE,UI/Textures/DOOM/arghflats/_required_import_pngs/Military/inside/walls/windowwallinside.edds,single-cell detail
+military,floor_tiles,mil_floor_tiles.png,FLOOR_TILES,UI/Textures/DOOM/arghflats/_required_import_pngs/Military/inside/tiles.edds,main floor
+military,floor_checker,mil_floor_checker.png,FLOOR_TILE_ROUND,UI/Textures/DOOM/arghflats/_required_import_pngs/Military/Walls_exterior/tilebuildinground.edds,alternate floor
+garage,exterior,garage_ext_wall.png,TEX_GARAGE_OUTSIDE,UI/Textures/DOOM/arghflats/_required_import_pngs/garage/outsidewallgarage.edds,outer shell
+garage,interior_dark,garage_int_dark_wall.png,TEX_GARAGE_INSIDE,UI/Textures/DOOM/arghflats/_required_import_pngs/garage/insidebarnwall.edds,main divider
+garage,interior_mixed,garage_int_mixed_barn_wall.png,TEX_BARN_MIXED,UI/Textures/DOOM/arghflats/_required_import_pngs/garage/barninsideoroutside.edds,secondary divider
+garage,floor,garage_floor_concrete.png,FLOOR_GARAGE_CONCRETE,UI/Textures/DOOM/arghflats/_required_import_pngs/garage/concretegaragemilitarygroundbuilding.edds,vehicle bay floor
+terrain,grass,terrain_grass.png,FLOOR_GRASS2,UI/Textures/DOOM/arghflats/_required_import_pngs/terrain/grass2.edds,outdoor ground
+terrain,dirt,terrain_dirt_path.png,FLOOR_DIRT2,UI/Textures/DOOM/arghflats/_required_import_pngs/terrain/dirt2.edds,roads and shore
+terrain,water,terrain_water.png,FLOOR_WATER,UI/Textures/DOOM/arghflats/_required_import_pngs/water.edds,ocean ring
+terrain,fence,terrain_fence_wire.png,TEX_WIRED_FENCE,UI/Textures/DOOM/arghflats/_required_import_pngs/Military/Walls_exterior/wiredfence.edds,yards only

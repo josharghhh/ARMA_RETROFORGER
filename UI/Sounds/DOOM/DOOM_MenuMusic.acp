@@ -1,0 +1,102 @@
+AudioClass {
+ sounds {
+  SoundClass "5129" {
+   id 5129
+   name "DOOM_MUSIC_MENU"
+   version 5
+   tl 420 -256
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "4108:1" {
+       id 4108
+       port 1
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6148:65" {
+       id 6148
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    1 0
+   }
+   priority 100
+   volume_dB -8
+   outState 4107
+   outStatePort 22535
+  }
+ }
+ mixers {
+  MixerClass "4107" {
+   id 4107
+   name "OutputState"
+   version 4
+   tl 820 -256
+   res "{AF08E302CF8BA2E6}Sounds/FinalMix_UI_Music.afm"
+   ins {
+    ConnectionsClass "con:22535" {
+     id 22535
+     links {
+      ConnectionClass "5129:65" {
+       id 5129
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    1 0
+   }
+   path "{AF08E302CF8BA2E6}Sounds/FinalMix_UI_Music.afm"
+   inputs {
+    "Music" "UI"
+   }
+   visiblePorts {
+    22535
+   }
+  }
+ }
+ constants {
+  ConstantClass "4108" {
+   id 4108
+   name "1"
+   version 5
+   tl 420 -336
+   "Constant values" {
+    IOPConstantsValueClass "#1" {
+     Key "#1"
+     Value 1
+     Port 1
+    }
+   }
+  }
+ }
+ banks_local {
+  BankLocalClass "6148" {
+   id 6148
+   name "Cold War Gridlock"
+   version 7
+   tl 40 -256
+   "Loop count" 255
+   "Loop length" 9477972
+   "Infinite loop" 1
+   Samples {
+    AudioBankSampleClass "Cold War Gridlock.wav" {
+     Filename "{AC1211495992DCC8}UI/Sounds/music/Cold War Gridlock.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+ }
+ version 1
+}

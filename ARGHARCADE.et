@@ -1,0 +1,17 @@
+GenericEntity : "{8EF9A7BC7B9C732E}Prefabs/Props/Industrial/BenchDrill_01_table.et" {
+ ID "F0DBA538AC2A0552"
+ coords 0 0 0
+ angles 0 0 0
+ {
+  GenericEntity : "{DDF9D07F3A903AEF}Prefabs/DOOM/DoomArcadeMonitor.et" {
+   ID "696EEB9A7229C5F1"
+   components {
+    MeshObject "{444F4F4D00000001}" {
+     Object "{F31226C8CB0B7966}Assets/Arcade/Arcade Game/ARGHARCADE.xob"
+    }
+   }
+   coords 0.109 1.003 -0.001
+   angles 0 -90.152 0
+  }
+ }
+}

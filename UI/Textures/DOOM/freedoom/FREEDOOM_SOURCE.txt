@@ -1,0 +1,5 @@
+Freedoom wall texture export
+Source: Freedoom 0.13.0, freedoom2.wad
+Download: https://github.com/freedoom/freedoom/releases/tag/v0.13.0
+Project: https://freedoom.github.io/
+License: Freedoom content is distributed under a BSD-style license. Keep Freedoom attribution and license text with redistributed assets.

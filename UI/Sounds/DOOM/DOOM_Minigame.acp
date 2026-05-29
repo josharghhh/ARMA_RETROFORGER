@@ -1,0 +1,885 @@
+AudioClass {
+ sounds {
+  SoundClass "5200" {
+   id 5200
+   name "DOOM_GUN_M9"
+   version 5
+   tl 420 -1312
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6200:65" {
+       id 6200
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -7
+   priority 95
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5201" {
+   id 5201
+   name "DOOM_GUN_AK"
+   version 5
+   tl 420 -1184
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6201:65" {
+       id 6201
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -7
+   priority 95
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5202" {
+   id 5202
+   name "DOOM_GUN_M4"
+   version 5
+   tl 420 -1056
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6202:65" {
+       id 6202
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -7
+   priority 95
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5210" {
+   id 5210
+   name "DOOM_PICKUP_ARMOR"
+   version 5
+   tl 420 -928
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6210:65" {
+       id 6210
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -6
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5211" {
+   id 5211
+   name "DOOM_PICKUP_HEALTH"
+   version 5
+   tl 420 -800
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6211:65" {
+       id 6211
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -6
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5212" {
+   id 5212
+   name "DOOM_PICKUP_ITEM1"
+   version 5
+   tl 420 -672
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6212:65" {
+       id 6212
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -6
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5213" {
+   id 5213
+   name "DOOM_PICKUP_ITEM2"
+   version 5
+   tl 420 -544
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6213:65" {
+       id 6213
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -6
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5214" {
+   id 5214
+   name "DOOM_PICKUP_ITEM3"
+   version 5
+   tl 420 -416
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6214:65" {
+       id 6214
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -6
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5215" {
+   id 5215
+   name "DOOM_PICKUP_ITEM4"
+   version 5
+   tl 420 -288
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6215:65" {
+       id 6215
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -6
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5220" {
+   id 5220
+   name "DOOM_ENEMY_DEATH0"
+   version 5
+   tl 420 -160
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6220:65" {
+       id 6220
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -10
+   priority 45
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5221" {
+   id 5221
+   name "DOOM_ENEMY_DEATH1"
+   version 5
+   tl 420 -32
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6221:65" {
+       id 6221
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -10
+   priority 45
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5222" {
+   id 5222
+   name "DOOM_ENEMY_DEATH2"
+   version 5
+   tl 420 96
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6222:65" {
+       id 6222
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -10
+   priority 45
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5223" {
+   id 5223
+   name "DOOM_ENEMY_DEATH3"
+   version 5
+   tl 420 224
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6223:65" {
+       id 6223
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -10
+   priority 45
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5224" {
+   id 5224
+   name "DOOM_ENEMY_DEATH4"
+   version 5
+   tl 420 352
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6224:65" {
+       id 6224
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -10
+   priority 45
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5230" {
+   id 5230
+   name "DOOM_ENEMY_HIT0"
+   version 5
+   tl 420 480
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6230:65" {
+       id 6230
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -15
+   priority 20
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5231" {
+   id 5231
+   name "DOOM_ENEMY_HIT1"
+   version 5
+   tl 420 608
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6231:65" {
+       id 6231
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -15
+   priority 20
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5232" {
+   id 5232
+   name "DOOM_ENEMY_HIT2"
+   version 5
+   tl 420 736
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6232:65" {
+       id 6232
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -15
+   priority 20
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5233" {
+   id 5233
+   name "DOOM_ENEMY_HIT3"
+   version 5
+   tl 420 864
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6233:65" {
+       id 6233
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -15
+   priority 20
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5240" {
+   id 5240
+   name "DOOM_PLAYER_HIT0"
+   version 5
+   tl 420 992
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6240:65" {
+       id 6240
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -16
+   priority 20
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5241" {
+   id 5241
+   name "DOOM_PLAYER_HIT1"
+   version 5
+   tl 420 1120
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6241:65" {
+       id 6241
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -16
+   priority 20
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5242" {
+   id 5242
+   name "DOOM_PLAYER_HIT2"
+   version 5
+   tl 420 1248
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6242:65" {
+       id 6242
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -16
+   priority 20
+   outState 4107
+   outStatePort 26631
+  }
+  SoundClass "5243" {
+   id 5243
+   name "DOOM_PLAYER_HIT3"
+   version 5
+   tl 420 1376
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6243:65" {
+       id 6243
+       port 65
+      }
+     }
+    }
+   }
+   volume_dB -16
+   priority 20
+   outState 4107
+   outStatePort 26631
+  }
+ }
+ mixers {
+  MixerClass "4107" {
+   id 4107
+   name "OutputState"
+   version 4
+   tl 820 -180
+   res "{AF08E302CF8BA2E6}Sounds/FinalMix_UI_Music.afm"
+   ins {
+    ConnectionsClass "con:26631" {
+     id 26631
+     links {
+      ConnectionClass "5200:65" {
+       id 5200
+       port 65
+      }
+      ConnectionClass "5201:65" {
+       id 5201
+       port 65
+      }
+      ConnectionClass "5202:65" {
+       id 5202
+       port 65
+      }
+      ConnectionClass "5210:65" {
+       id 5210
+       port 65
+      }
+      ConnectionClass "5211:65" {
+       id 5211
+       port 65
+      }
+      ConnectionClass "5212:65" {
+       id 5212
+       port 65
+      }
+      ConnectionClass "5213:65" {
+       id 5213
+       port 65
+      }
+      ConnectionClass "5214:65" {
+       id 5214
+       port 65
+      }
+      ConnectionClass "5215:65" {
+       id 5215
+       port 65
+      }
+      ConnectionClass "5220:65" {
+       id 5220
+       port 65
+      }
+      ConnectionClass "5221:65" {
+       id 5221
+       port 65
+      }
+      ConnectionClass "5222:65" {
+       id 5222
+       port 65
+      }
+      ConnectionClass "5223:65" {
+       id 5223
+       port 65
+      }
+      ConnectionClass "5224:65" {
+       id 5224
+       port 65
+      }
+      ConnectionClass "5230:65" {
+       id 5230
+       port 65
+      }
+      ConnectionClass "5231:65" {
+       id 5231
+       port 65
+      }
+      ConnectionClass "5232:65" {
+       id 5232
+       port 65
+      }
+      ConnectionClass "5233:65" {
+       id 5233
+       port 65
+      }
+      ConnectionClass "5240:65" {
+       id 5240
+       port 65
+      }
+      ConnectionClass "5241:65" {
+       id 5241
+       port 65
+      }
+      ConnectionClass "5242:65" {
+       id 5242
+       port 65
+      }
+      ConnectionClass "5243:65" {
+       id 5243
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    2 0
+   }
+   path "{AF08E302CF8BA2E6}Sounds/FinalMix_UI_Music.afm"
+   inputs {
+    "Music" "UI"
+   }
+   visiblePorts {
+    26631
+   }
+  }
+ }
+ banks_local {
+  BankLocalClass "6200" {
+   id 6200
+   name "M9 Shot"
+   version 7
+   tl 40 -1312
+   Samples {
+    AudioBankSampleClass "16-bit_M9_single.wav" {
+     Filename "{3769C41C712204F0}UI/Sounds/guns/16-bit_M9_single.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6201" {
+   id 6201
+   name "AK Shot"
+   version 7
+   tl 40 -1184
+   Samples {
+    AudioBankSampleClass "16-bit_AK-47_single.wav" {
+     Filename "{F3E594C572B1E04A}UI/Sounds/guns/16-bit_AK-47_single.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6202" {
+   id 6202
+   name "M4 Shot"
+   version 7
+   tl 40 -1056
+   Samples {
+    AudioBankSampleClass "16-bit_M16_single.wav" {
+     Filename "{BFF0D0E58946A3BD}UI/Sounds/guns/16-bit_M16_single.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6210" {
+   id 6210
+   name "Armor Pickup"
+   version 7
+   tl 40 -928
+   Samples {
+    AudioBankSampleClass "armorpickup1.wav" {
+     Filename "{6E2B772C820C9CAE}UI/Sounds/item/armorpickup1.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6211" {
+   id 6211
+   name "Health Pickup"
+   version 7
+   tl 40 -800
+   Samples {
+    AudioBankSampleClass "Healthpickup.wav" {
+     Filename "{4D5C12DCB76859BD}UI/Sounds/item/Healthpickup.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6212" {
+   id 6212
+   name "Item Pickup 1"
+   version 7
+   tl 40 -672
+   Samples {
+    AudioBankSampleClass "item1.wav" {
+     Filename "{B10913201D1F4428}UI/Sounds/item/item1.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6213" {
+   id 6213
+   name "Item Pickup 2"
+   version 7
+   tl 40 -544
+   Samples {
+    AudioBankSampleClass "item2.wav" {
+     Filename "{2817AAB900F875B8}UI/Sounds/item/item2.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6214" {
+   id 6214
+   name "Item Pickup 3"
+   version 7
+   tl 40 -416
+   Samples {
+    AudioBankSampleClass "item3.wav" {
+     Filename "{5F1DC231F45A9AC8}UI/Sounds/item/item3.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6215" {
+   id 6215
+   name "Item Pickup 4"
+   version 7
+   tl 40 -288
+   Samples {
+    AudioBankSampleClass "item4.wav" {
+     Filename "{58DA386092DC200B}UI/Sounds/item/item4.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6220" {
+   id 6220
+   name "Enemy Death 0"
+   version 7
+   tl 40 -160
+   Samples {
+    AudioBankSampleClass "death.wav" {
+     Filename "{10258B9EB4031078}UI/Sounds/enemyhit/death.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6221" {
+   id 6221
+   name "Enemy Death 1"
+   version 7
+   tl 40 -32
+   Samples {
+    AudioBankSampleClass "death0.wav" {
+     Filename "{15132E106D0EBA18}UI/Sounds/enemyhit/death0.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6222" {
+   id 6222
+   name "Enemy Death 2"
+   version 7
+   tl 40 96
+   Samples {
+    AudioBankSampleClass "death1.wav" {
+     Filename "{6219469899AC5568}UI/Sounds/enemyhit/death1.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6223" {
+   id 6223
+   name "Enemy Death 3"
+   version 7
+   tl 40 224
+   Samples {
+    AudioBankSampleClass "death2.wav" {
+     Filename "{FB07FF01844B64F8}UI/Sounds/enemyhit/death2.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6224" {
+   id 6224
+   name "Enemy Death 4"
+   version 7
+   tl 40 352
+   Samples {
+    AudioBankSampleClass "death3.wav" {
+     Filename "{8C0D978970E98B88}UI/Sounds/enemyhit/death3.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6230" {
+   id 6230
+   name "Enemy Hit 0"
+   version 7
+   tl 40 480
+   Samples {
+    AudioBankSampleClass "hit0.wav" {
+     Filename "{491EDADFDDBFEE21}UI/Sounds/enemyhit/hit0.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6231" {
+   id 6231
+   name "Enemy Hit 1"
+   version 7
+   tl 40 608
+   Samples {
+    AudioBankSampleClass "hit1.wav" {
+     Filename "{3E14B257291D0151}UI/Sounds/enemyhit/hit1.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6232" {
+   id 6232
+   name "Enemy Hit 2"
+   version 7
+   tl 40 736
+   Samples {
+    AudioBankSampleClass "hit3.wav" {
+     Filename "{D0006346C058DFB1}UI/Sounds/enemyhit/hit3.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6233" {
+   id 6233
+   name "Enemy Hit 3"
+   version 7
+   tl 40 864
+   Samples {
+    AudioBankSampleClass "hit4.wav" {
+     Filename "{D7C79917A6DE6572}UI/Sounds/enemyhit/hit4.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6240" {
+   id 6240
+   name "Player Hit 0"
+   version 7
+   tl 40 992
+   Samples {
+    AudioBankSampleClass "usahit0.wav" {
+     Filename "{AECB2164C13BAB55}UI/Sounds/enemyhit/usahit0.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6241" {
+   id 6241
+   name "Player Hit 1"
+   version 7
+   tl 40 1120
+   Samples {
+    AudioBankSampleClass "usahit1.wav" {
+     Filename "{D9C149EC35994425}UI/Sounds/enemyhit/usahit1.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6242" {
+   id 6242
+   name "Player Hit 2"
+   version 7
+   tl 40 1248
+   Samples {
+    AudioBankSampleClass "usahit2.wav" {
+     Filename "{40DFF075287E75B5}UI/Sounds/enemyhit/usahit2.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6243" {
+   id 6243
+   name "Player Hit 3"
+   version 7
+   tl 40 1376
+   Samples {
+    AudioBankSampleClass "usahit3.wav" {
+     Filename "{37D598FDDCDC9AC5}UI/Sounds/enemyhit/usahit3.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+ }
+ version 1
+}

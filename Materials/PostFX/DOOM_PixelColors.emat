@@ -1,0 +1,7 @@
+ColorsEffect {
+ Saturation 0.35
+ Contrast 1.10
+ ColorizationColor 0.70 0.78 0.92 1
+ OverlayFactor 0.0
+ OverlayColor 0.0 0.0 0.0 0
+}

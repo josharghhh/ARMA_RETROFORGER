@@ -1,0 +1,71 @@
+MetaFileClass {
+ Name "{F31226C8CB0B7966}Assets/Arcade/Arcade Game/ARGHARCADE.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{696EEBBF171BAEE5}" {
+     SourceMaterial "Screws"
+     AssignedMaterial "{E331D50B87FE6F3A}Assets/Arcade/Arcade Game/Data/Screws.emat"
+    }
+    MaterialAssignClass "{696EEBBF171BAECA}" {
+     SourceMaterial "ButtonsAccessories"
+     AssignedMaterial "{471C2ACCBB39A139}Assets/Arcade/Arcade Game/Data/ButtonsAccessories.emat"
+    }
+    MaterialAssignClass "{696EEBBF171BAECC}" {
+     SourceMaterial "OutterWalls"
+     AssignedMaterial "{57660048A602CE05}Assets/Arcade/Arcade Game/Data/OutterWalls.emat"
+    }
+    MaterialAssignClass "{696EEBBF171BAEC1}" {
+     SourceMaterial "TitleBarbuttonsticker"
+     AssignedMaterial "{9060EB22AA8E0133}Assets/Arcade/Arcade Game/Data/TitleBarbuttonsticker.emat"
+    }
+    MaterialAssignClass "{696EEBBF171BAEC7}" {
+     SourceMaterial "Trim"
+     AssignedMaterial "{E517B4C08BE8A296}Assets/Arcade/Arcade Game/Data/Trim.emat"
+    }
+    MaterialAssignClass "{696EEBBF171BAEBB}" {
+     SourceMaterial "crtframe"
+     AssignedMaterial "{5D2E61A54B63C91F}Assets/Arcade/Arcade Game/Data/crtframe.emat"
+    }
+    MaterialAssignClass "{696EEBBF171BAEB8}" {
+     SourceMaterial "screen"
+     AssignedMaterial "{CAF79536838FD6BE}Assets/Arcade/Arcade Game/Data/glass.emat"
+    }
+    MaterialAssignClass "{696EEBBF171BAEBD}" {
+     SourceMaterial "InnerWalls"
+     AssignedMaterial "{76BA2589B4D497EE}Assets/Arcade/Arcade Game/Data/InnerWalls.emat"
+    }
+    MaterialAssignClass "{696EEBBF171BAEB2}" {
+     SourceMaterial "glass"
+     AssignedMaterial "{3F2AE5801F8C0BDD}Assets/Arcade/Arcade Game/Data/glassinital.emat"
+    }
+   }
+   MeshParams {
+    MeshParam Arcade {
+    }
+   }
+   Common TXOCommonClass "{696EEBBF1723CE9F}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{696EEBBF172397DF}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{696EEBBF17239782}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{696EEBBF17239460}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+   Common TXOCommonClass "{696EEBBF17239443}" : "{F62AA8E7B8EA9D26}Configs/System/ResourceTypes/PS5/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{696EEBBF1723942E}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+ }
+}

@@ -1,0 +1,43 @@
+GenericEntity {
+ ID "444F4F4D45410001"
+ components {
+  SCR_EditableEntityComponent "{444F4F4D45410002}" {
+   m_EntityType GENERIC
+   m_UIInfo SCR_EditableEntityUIInfo "{444F4F4D45410003}" {
+    Name "ARGH ARCADE"
+    Description "ARMA RETRO-RFORGER"
+    Icon "{7AABFC9C1466655A}UI/Textures/DOOM/arghmenu/menufull.edds"
+    m_Image "{7AABFC9C1466655A}UI/Textures/DOOM/arghmenu/menufull.edds"
+    m_aAuthoredLabels {
+     CONTENT_MODDED ENTITYTYPE_OBJECT NONE
+    }
+    m_aAutoLabels {
+     CONTENT_MODDED ENTITYTYPE_OBJECT NONE SIZE_M
+    }
+   }
+   m_EntityInteraction SCR_EditableEntityInteraction "{444F4F4D45410004}" {
+   }
+   m_Flags PLACEABLE
+  }
+  RplComponent "{6978CB6F286C0AA7}" {
+   "Rpl State Override" Runtime
+  }
+ }
+ coords 66.467 1 151.574
+ {
+  GenericEntity : "{8EF9A7BC7B9C732E}Prefabs/Props/Industrial/BenchDrill_01_table.et" {
+   ID "444F4F4D45410005"
+   coords 0 0 0
+  }
+  GenericEntity : "{DDF9D07F3A903AEF}Prefabs/DOOM/DoomArcadeMonitor.et" {
+   ID "444F4F4D45410006"
+   components {
+    MeshObject "{444F4F4D00000001}" {
+     Object "{F31226C8CB0B7966}Assets/Arcade/Arcade Game/ARGHARCADE.xob"
+    }
+   }
+   coords 0.109 1.003 -0.001
+   angles 0 -90.152 0
+  }
+ }
+}

@@ -1,0 +1,403 @@
+FrameWidgetClass {
+ Name "DoomLauncherRoot"
+ Slot FrameWidgetSlot "{DOOM-ROOT-SLOT}" {
+  Anchor 0 0 1 1
+  OffsetLeft 0
+  OffsetTop 0
+  OffsetRight 0
+  OffsetBottom 0
+ }
+ {
+  ImageWidgetClass "{DOOM-BG}" {
+   Name "Background"
+   Slot FrameWidgetSlot "{DOOM-BG-SLOT}" {
+    Anchor 0 0 1 1
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 0
+    OffsetBottom 0
+   }
+   Color 1 1 1 1
+   Image "{61CD80AFA2522C8F}UI/Textures/DOOM/arghmenu/background.edds"
+  }
+  CanvasWidgetClass "{DOOM-CANVAS}" {
+   Name "DoomCanvas"
+   Slot FrameWidgetSlot "{DOOM-CANVAS-SLOT}" {
+    Anchor 0 0 1 1
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 0
+    OffsetBottom 0
+   }
+  }
+  ImageWidgetClass "{DOOM-MENU-LOGO-SHADOW}" {
+   Name "MenuLogoShadow"
+   Slot FrameWidgetSlot "{DOOM-MENU-LOGO-SHADOW-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 480
+    OffsetBottom 480
+   }
+   Color 0 0 0 0.75
+   Image "{B9F6D11956973A0B}UI/Textures/DOOM/arghmenu/menulogo.edds"
+  }
+  ImageWidgetClass "{DOOM-MENU-LOGO}" {
+   Name "MenuLogo"
+   Slot FrameWidgetSlot "{DOOM-MENU-LOGO-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 480
+    OffsetBottom 480
+   }
+   Color 1 1 1 1
+   Image "{B9F6D11956973A0B}UI/Textures/DOOM/arghmenu/menulogo.edds"
+  }
+  OverlayWidgetClass "{DOOM-CENTER}" {
+   Name "CenterOverlay"
+   Slot FrameWidgetSlot "{DOOM-CENTER-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 0
+    OffsetBottom 0
+   }
+   {
+    VerticalLayoutWidgetClass "{DOOM-VBOX}" {
+     Name "ButtonPanel"
+     Slot OverlayWidgetSlot "{DOOM-VBOX-SLOT}" {
+      HorizontalAlign 3
+      VerticalAlign 1
+      Padding 0 100 0 0
+     }
+     {
+      RichTextWidgetClass "{DOOM-TITLE}" {
+       Name "TitleText"
+       Slot LayoutSlot "{DOOM-TITLE-SLOT}" {
+        Padding 0 0 0 4
+       }
+       Color 1 0 0 1
+       Text "DOOM"
+       "Font Size" 96
+       "Horizontal Alignment" Center
+      }
+      RichTextWidgetClass "{DOOM-SUBTITLE}" {
+       Name "SubtitleText"
+       Slot LayoutSlot "{DOOM-SUBTITLE-SLOT}" {
+        Padding 0 0 0 16
+       }
+       Color 0.7 0.7 0.7 1
+       Text "Bohemia R&D — Everon"
+       "Font Size" 24
+       "Horizontal Alignment" Center
+      }
+      ImageWidgetClass "{DOOM-HERO-IMG}" {
+       Name "DoomGuyHero"
+       Slot LayoutSlot "{DOOM-HERO-IMG-SLOT}" {
+        Padding 0 0 0 24
+       }
+       Color 1 1 1 1
+       Image "{079BA0057B8B90FE}UI/Textures/DOOM/goat/graphics/goat_stfst00.edds"
+      }
+      ButtonWidgetClass "{DOOM-PLAY-BTN}" {
+       Name "PlayButton"
+       Slot LayoutSlot "{DOOM-PLAY-BTN-SLOT}" {
+        Padding 0 0 0 16
+       }
+       components {
+        SCR_ButtonTextComponent "{5548F0143AE99095}" {
+         m_bMouseOverToFocus 1
+         m_BackgroundHovered 0.898 0.541 0.184 1
+         m_bShowBorderOnFocus 0
+         m_bShowBackgroundOnFocus 0
+        }
+        SCR_ModularButtonComponent "{5DE677F6BD17C469}" {
+         m_aEffects {
+          SCR_ButtonEffectColor "{5D9EFC157A1E1706}" {
+           m_eEvents 6144
+           m_sWidgetName "PlayButtonText"
+           m_fAnimationTime 0.1
+           m_cFocusGained 1 0.2 0.2 1
+           m_cFocusLost 1 1 1 1
+          }
+         }
+         m_bFocusOnMouseEnter 1
+        }
+       }
+       style blank
+       {
+        RichTextWidgetClass "{DOOM-PLAY-TXT}" {
+         Name "PlayButtonText"
+         Slot ButtonWidgetSlot "{DOOM-PLAY-TXT-SLOT}" {
+          HorizontalAlign 3
+          VerticalAlign 3
+          Padding 32 12 32 12
+         }
+         Color 1 1 1 1
+         Text "Play"
+         "Font Size" 56
+         "Horizontal Alignment" Center
+         FontProperties FontProperties "{696C4A607E39971E}" {
+          Font "{45CDA27CAE918E32}Fonts/metalregular.fnt"
+          OutlineSize 2
+          ShadowSize 2
+         }
+        }
+       }
+      }
+      ButtonWidgetClass "{DOOM-QUIT-BTN}" {
+       Name "QuitButton"
+       Slot LayoutSlot "{DOOM-QUIT-BTN-SLOT}" {
+        Padding 0 0 0 0
+       }
+       components {
+        SCR_ButtonTextComponent "{5548F0143AE99095}" {
+         m_bMouseOverToFocus 1
+         m_bShowBorderOnFocus 0
+         m_bShowBackgroundOnFocus 0
+        }
+        SCR_ModularButtonComponent "{5DE677F6BD17C469}" {
+         m_aEffects {
+          SCR_ButtonEffectColor "{5D9EFC157A1E1706}" {
+           m_eEvents 6144
+           m_sWidgetName "QuitButtonText"
+           m_fAnimationTime 0.1
+           m_cFocusGained 1 0.2 0.2 1
+           m_cFocusLost 0.8 0.8 0.8 1
+          }
+         }
+         m_bFocusOnMouseEnter 1
+        }
+       }
+       style blank
+       {
+        RichTextWidgetClass "{DOOM-QUIT-TXT}" {
+         Name "QuitButtonText"
+         Slot ButtonWidgetSlot "{DOOM-QUIT-TXT-SLOT}" {
+          HorizontalAlign 3
+          VerticalAlign 3
+          Padding 32 12 32 12
+         }
+         Color 0.8 0.8 0.8 1
+         Text "QUIT"
+         "Font Size" 56
+         "Horizontal Alignment" Center
+         FontProperties FontProperties "{696C4A6064ECBBAA}" {
+          Font "{45CDA27CAE918E32}Fonts/metalregular.fnt"
+          OutlineSize 2
+          ShadowSize 2
+         }
+        }
+       }
+      }
+      ButtonWidgetClass "{DOOM-CREDITS-BTN}" {
+       Name "CreditsButton"
+       Slot LayoutSlot "{DOOM-CREDITS-BTN-SLOT}" {
+        Padding 0 16 0 0
+       }
+       components {
+        SCR_ButtonTextComponent "{5548F0143AE99095}" {
+         m_bMouseOverToFocus 1
+         m_bShowBorderOnFocus 0
+         m_bShowBackgroundOnFocus 0
+        }
+        SCR_ModularButtonComponent "{5DE677F6BD17C469}" {
+         m_aEffects {
+          SCR_ButtonEffectColor "{5D9EFC157A1E1706}" {
+           m_eEvents 6144
+           m_sWidgetName "CreditsButtonText"
+           m_fAnimationTime 0.1
+           m_cFocusGained 1 0.2 0.2 1
+           m_cFocusLost 0.8 0.8 0.8 1
+          }
+         }
+         m_bFocusOnMouseEnter 1
+        }
+       }
+       style blank
+       {
+        RichTextWidgetClass "{DOOM-CREDITS-TXT}" {
+         Name "CreditsButtonText"
+         Slot ButtonWidgetSlot "{DOOM-CREDITS-TXT-SLOT}" {
+          HorizontalAlign 3
+          VerticalAlign 3
+          Padding 32 12 32 12
+         }
+         Color 0.8 0.8 0.8 1
+         Text "CREDITS"
+         "Font Size" 56
+         "Horizontal Alignment" Center
+         FontProperties FontProperties "{696C4A60C2ED7003}" {
+          Font "{45CDA27CAE918E32}Fonts/metalregular.fnt"
+          OutlineSize 2
+          ShadowSize 2
+         }
+        }
+       }
+      }
+      RichTextWidgetClass "{DOOM-CREDITS-LINE}" {
+       Name "CreditsLine"
+       Slot LayoutSlot "{DOOM-CREDITS-SLOT}" {
+        Padding 300 200 0 0
+       }
+       Color 0.7 0.7 0.7 1
+       Text "BY JOSHARGH    ·    DARED BY HORRIBLEGOAT    ·    ZELIK HATES AI    ·    SENTRY ARMED    ·    DARC APPROVES"
+       "Font Size" 22
+       "Horizontal Alignment" Center
+      }
+     }
+    }
+   }
+  }
+  RichTextWidgetClass "{DOOM-HUD-SCORE-TEXT}" {
+   Name "HudScoreText"
+   Slot FrameWidgetSlot "{DOOM-HUD-SCORE-TEXT-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 220
+    OffsetBottom 32
+   }
+   Color 1 1 1 1
+   Text ""
+   "Font Size" 18
+   "Horizontal Alignment" Left
+  }
+  RichTextWidgetClass "{DOOM-HUD-KILLS-TEXT}" {
+   Name "HudKillsText"
+   Slot FrameWidgetSlot "{DOOM-HUD-KILLS-TEXT-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 220
+    OffsetBottom 32
+   }
+   Color 1 1 1 1
+   Text ""
+   "Font Size" 18
+   "Horizontal Alignment" Left
+  }
+  RichTextWidgetClass "{DOOM-HUD-DEATH-TEXT}" {
+   Name "HudDeathText"
+   Slot FrameWidgetSlot "{DOOM-HUD-DEATH-TEXT-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 520
+    OffsetBottom 48
+   }
+   Color 1 0.1 0.1 1
+   Text ""
+   "Font Size" 26
+   "Horizontal Alignment" Center
+  }
+  RichTextWidgetClass "{DOOM-HUD-FPS-TEXT}" {
+   Name "HudFpsText"
+   Slot FrameWidgetSlot "{DOOM-HUD-FPS-TEXT-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 280
+    OffsetBottom 40
+   }
+   Color 1 0.9 0.2 1
+   Text ""
+   "Font Size" 18
+   "Horizontal Alignment" Right
+  }
+  RichTextWidgetClass "{DOOM-HUD-AMMO-TEXT}" {
+   Name "HudAmmoText"
+   Slot FrameWidgetSlot "{DOOM-HUD-AMMO-TEXT-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 120
+    OffsetBottom 48
+   }
+   Color 1 1 1 1
+   Text ""
+   "Font Size" 28
+   "Horizontal Alignment" Center
+  }
+  RichTextWidgetClass "{DOOM-HUD-HEALTH-TEXT}" {
+   Name "HudHealthText"
+   Slot FrameWidgetSlot "{DOOM-HUD-HEALTH-TEXT-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 120
+    OffsetBottom 48
+   }
+   Color 0.2 1 0.2 1
+   Text ""
+   "Font Size" 28
+   "Horizontal Alignment" Center
+  }
+  RichTextWidgetClass "{DOOM-HUD-FRAGS-TEXT}" {
+   Name "HudFragsText"
+   Slot FrameWidgetSlot "{DOOM-HUD-FRAGS-TEXT-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 120
+    OffsetBottom 48
+   }
+   Color 1 1 0.2 1
+   Text ""
+   "Font Size" 28
+   "Horizontal Alignment" Center
+  }
+  RichTextWidgetClass "{DOOM-HUD-ARMOR-TEXT}" {
+   Name "HudArmorText"
+   Slot FrameWidgetSlot "{DOOM-HUD-ARMOR-TEXT-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 120
+    OffsetBottom 48
+   }
+   Color 0.5 0.8 1 1
+   Text ""
+   "Font Size" 28
+   "Horizontal Alignment" Center
+  }
+  ImageWidgetClass "{DOOM-HUD-CONSOLE-BG}" {
+   Name "HudConsoleBg"
+   Slot FrameWidgetSlot "{DOOM-HUD-CONSOLE-BG-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 800
+    OffsetBottom 160
+   }
+   Color 0.08 0.08 0.1 0.95
+  }
+  RichTextWidgetClass "{DOOM-HUD-CONSOLE-TEXT}" {
+   Name "HudConsoleText"
+   Slot FrameWidgetSlot "{DOOM-HUD-CONSOLE-TEXT-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 800
+    OffsetBottom 60
+   }
+   Color 0.6 1 0.4 1
+   Text ""
+   "Font Size" 22
+   "Horizontal Alignment" Center
+  }
+  EditBoxWidgetClass "{DOOM-HUD-CONSOLE-EDIT}" {
+   Name "HudConsoleEdit"
+   Slot FrameWidgetSlot "{DOOM-HUD-CONSOLE-EDIT-SLOT}" {
+    Anchor 0 0 0 0
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 800
+    OffsetBottom 50
+   }
+   Color 0.95 1 0.85 1
+   "Font Size" 22
+  }
+ }
+}

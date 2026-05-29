@@ -1,0 +1,8 @@
+MatPBRBasic {
+ Emissive 0.008 0.008 0.002 0
+ EmissiveLV 9.84
+ ApplyAlbedoToEmissive 1
+ EmissiveMap "{2CD8B7C7273EEED8}Assets/Arcade/Arcade Game/Data/TitleBarbuttonsticker_e.edds"
+ BCRMap "{5259F4E4D197EEC7}Assets/Arcade/Arcade Game/Data/TitleBarbuttonsticker_BCR.edds"
+ NMOMap "{6A814F7608E0BC59}Assets/Arcade/Arcade Game/Data/TitleBarbuttonsticker_NMO.edds"
+}

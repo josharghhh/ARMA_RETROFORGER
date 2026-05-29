@@ -1,0 +1,5 @@
+FilmGrainEffect {
+ Intensity 2.5
+ GrainSize 4.0
+ NoiseMap "{B70A5B6088880001}Materials/PostFX/DOOM_BayerDither.edds"
+}

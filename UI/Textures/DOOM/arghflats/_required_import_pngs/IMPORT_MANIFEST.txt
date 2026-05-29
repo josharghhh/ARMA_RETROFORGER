@@ -1,0 +1,36 @@
+DOOMTEST required ARGH texture PNG import batch
+
+These are copies for quick batch import/checking.
+All PNGs in this folder and its subfolders were resized to 1256x1256 on 2026-05-22.
+
+For runtime paths already referenced by DOOM_LauncherMenu.c, import the original PNGs in:
+UI/Textures/DOOM/arghflats/
+
+Required map textures:
+- camo.png
+- concrete.png
+- dirt.png
+- door building.png
+- grass.png
+- wallbuidin.png
+- wallcamo.png
+- water.png
+- borderwall.png
+- borderwall_no_sky_alpha.png
+- SKY_doomargh.png
+- arghmountain.png
+
+Additional staged detail textures are under:
+- garage/
+- House1/
+- Military/
+- terrain/
+
+Runtime grouping added in Scripts/Game/DOOM/DOOM_LauncherMenu.c:
+- garage: outsidewallgarage + insidebarnwall/barninsideoroutside + concretegaragemilitarygroundbuilding floor
+- house: wallbuidin exterior + insidehousewall/insidehousewallpaper/insidehousewallphoto + carpet buildinghouseground floor
+- military: concrete/concretewall exterior + insidemilitarywall/wall2inside/windowwallinside + tiles/tilebuildinground floors
+- terrain/yard: grass2, dirt2, woodenwall, wiredfence, water
+
+Import note:
+- Existing .edds files may be stale after the resize. Run Workbench Register and Import or rebuild runtime data for this folder before wiring these into materials/UI.

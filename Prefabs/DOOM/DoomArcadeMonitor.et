@@ -1,0 +1,60 @@
+GenericEntity {
+ ID "6966B0263B9B7312"
+ components {
+  MeshObject "{444F4F4D00000001}" {
+   Object "{F31226C8CB0B7966}Assets/Arcade/Arcade Game/ARGHARCADE.xob"
+  }
+  RigidBody "{444F4F4D00000002}" {
+   SimState Collision
+   ResponseIndex "Normal"
+   Geometries {
+    PhysicsBoxGeometry box {
+     Mass 20
+     Offset 0 0.5 0
+     Extents 0.6 1 0.1
+    }
+   }
+  }
+  SCR_EditableEntityComponent "{444F4F4D00000008}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{444F4F4D00000009}" {
+    Name "DOOM Arcade Monitor"
+    m_aAuthoredLabels {
+     CONTENT_MODDED ENTITYTYPE_OBJECT
+    }
+    m_aAutoLabels {
+     CONTENT_MODDED ENTITYTYPE_OBJECT SIZE_S
+    }
+   }
+   m_EntityInteraction SCR_EditableEntityInteraction "{444F4F4D0000000A}" {
+   }
+   m_Flags PLACEABLE
+  }
+  ActionsManagerComponent "{444F4F4D00000003}" {
+   ActionContexts {
+    UserActionContext "{444F4F4D00000004}" {
+     ContextName "default"
+     Position PointInfo "{444F4F4D00000005}" {
+      Offset 0 0.5 0
+     }
+     Radius 2.5
+     Height 1.8
+    }
+   }
+   additionalActions {
+    DOOM_UserAction "{444F4F4D00000006}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{444F4F4D00000007}" {
+      Name "Play"
+     }
+    }
+   }
+  }
+  RplComponent "{6966B0267408F82E}" {
+   "Rpl State Override" Runtime
+  }
+ }
+ coords 0.109 1.003 -0.001
+ angles 0 -90.152 0
+}
